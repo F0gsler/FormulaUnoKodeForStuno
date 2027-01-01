@@ -6,7 +6,7 @@ Et program er en liste af instruktioner, som computeren udfører **oppefra og ne
 Den første instruktion, du får brug for, er `print()`. Den skriver noget ud på skærmen:
 
 ```
-print("Skibet er klar")
+print("Bilen er klar")
 ```
 
 Læg mærke til to ting:
@@ -14,17 +14,17 @@ Læg mærke til to ting:
 - **Parenteserne** betyder "kør den her". Det, der står indeni, er det, du giver videre til `print`.
 - **Anførselstegnene** fortæller Python, at det er tekst og ikke kode. Tekst kaldes en *string*.
 
-**Din opgave:** Der mangler en linje i programmet. Få det til at skrive `Vi sejler ved daggry` som linje nummer to.
+**Din opgave:** Der mangler en linje i programmet. Få det til at skrive `Lyset bliver grønt` som linje nummer to.
 --- start
-print("Hejs sejlet!")
+print("Start motorerne!")
 # Skriv din linje herunder
 
 --- sol
-print("Hejs sejlet!")
-print("Vi sejler ved daggry")
+print("Start motorerne!")
+print("Lyset bliver grønt")
 --- out
-Hejs sejlet!
-Vi sejler ved daggry
+Start motorerne!
+Lyset bliver grønt
 --- hint
 Kig på linje 1. Den gør næsten præcis det, du skal gøre. Hvad er det eneste, der skal være anderledes?
 Teksten skal stemme helt: stort V, resten småt og intet punktum. Husk anførselstegn på begge sider.
@@ -46,25 +46,25 @@ mandskab = mandskab + 5   # nu 35
 
 Python regner altid højre side ud først og gemmer bagefter.
 
-**Din opgave:** Skibet har 40 tønder vand. Besætningen drikker 12. Opdater `vand` ved at trække `drukket` fra. Skriv ikke tallet 28 direkte.
+**Din opgave:** Bilen har 40 liter olie. Motoren bruger 12. Opdater `olie` ved at trække `brugt` fra. Skriv ikke tallet 28 direkte.
 --- start
-vand = 40
-drukket = 12
-# Opdater vand her
+olie = 40
+brugt = 12
+# Opdater olie her
 
-print(vand)
+print(olie)
 --- sol
-vand = 40
-drukket = 12
-vand = vand - drukket
-print(vand)
+olie = 40
+brugt = 12
+olie = olie - brugt
+print(olie)
 --- test
-vand :: 28
-drukket :: 12
+olie :: 28
+brugt :: 12
 --- need
-vand\s*(=\s*vand\s*-\s*drukket|-=\s*drukket) :: Regn resultatet ud med variablerne vand og drukket
+olie\s*(=\s*olie\s*-\s*brugt|-=\s*brugt) :: Regn resultatet ud med variablerne olie og brugt
 --- hint
-Hvad skal stå på højre side af `=`, hvis du vil have "det gamle vand minus det drukne"?
+Hvad skal stå på højre side af `=`, hvis du vil have "den gamle olie minus den brugte"?
 Mønsteret er det samme som `mandskab = mandskab + 5`, bare med minus og en anden variabel.
 
 ## py-typer | Hvilken type er det? | 15
@@ -95,25 +95,25 @@ print(f"{navn} er {alder} år")
 
 Uden `f` ville Python skrive bogstaveligt `{navn}`. Det er en af de mest almindelige begynderfejl.
 
-**Din opgave:** Lav variablen `besked`, så den bliver `Ormen har 34 årer`. Brug variablerne `skib` og `aarer`.
+**Din opgave:** Lav variablen `besked`, så den bliver `Lynet har 34 mekanikere`. Brug variablerne `bil` og `mekanikere`.
 --- start
-skib = "Ormen"
-aarer = 34
+bil = "Lynet"
+mekanikere = 34
 besked = ""
 print(besked)
 --- sol
-skib = "Ormen"
-aarer = 34
-besked = f"{skib} har {aarer} årer"
+bil = "Lynet"
+mekanikere = 34
+besked = f"{bil} har {mekanikere} mekanikere"
 print(besked)
 --- test
-besked :: "Ormen har 34 årer"
+besked :: "Lynet har 34 mekanikere"
 --- need
-\{\s*skib\s*\} :: Brug {skib} inde i en f-string
-\{\s*aarer\s*\} :: Brug {aarer} inde i en f-string
+\{\s*bil\s*\} :: Brug {bil} inde i en f-string
+\{\s*mekanikere\s*\} :: Brug {mekanikere} inde i en f-string
 --- hint
 Hvilke dele af sætningen er faste, og hvilke dele kommer fra variabler?
-Start med at skrive hele sætningen som almindelig tekst. Udskift derefter `Ormen` og `34` med `{...}`, og sæt `f` foran.
+Start med at skrive hele sætningen som almindelig tekst. Udskift derefter `Lynet` og `34` med `{...}`, og sæt `f` foran.
 
 # Funktioner
 
@@ -134,7 +134,7 @@ print(dobbelt(5))   # 10
 
 Koden inde i funktionen kører først, når du *kalder* den med parenteser.
 
-**Din opgave:** Skriv funktionen `areal(bredde, laengde)`, som returnerer arealet af et sejl.
+**Din opgave:** Skriv funktionen `areal(bredde, laengde)`, som returnerer arealet af en spoiler.
 --- start
 def areal(bredde, laengde):
     # Returnér arealet
@@ -193,9 +193,9 @@ def rejsetid(mil, fart):
 
 Variablen `km` findes **kun inde i** `rejsetid`. Det kaldes *scope*. Resten af programmet kan ikke se den, så to funktioner kan bruge samme navn uden at forstyrre hinanden.
 
-**Din opgave:** `pris_med_told(pris)` lægger 10 % til. Brug den til at skrive `samlet(pris, antal)`, der giver prisen med told for flere varer.
+**Din opgave:** `pris_med_afgift(pris)` lægger 10 % til. Brug den til at skrive `samlet(pris, antal)`, der giver prisen med afgift for flere varer.
 --- start
-def pris_med_told(pris):
+def pris_med_afgift(pris):
     return pris + pris / 10
 
 def samlet(pris, antal):
@@ -203,11 +203,11 @@ def samlet(pris, antal):
 
 print(samlet(100, 3))
 --- sol
-def pris_med_told(pris):
+def pris_med_afgift(pris):
     return pris + pris / 10
 
 def samlet(pris, antal):
-    return pris_med_told(pris) * antal
+    return pris_med_afgift(pris) * antal
 
 print(samlet(100, 3))
 --- test
@@ -215,10 +215,10 @@ samlet(100, 3) :: 330
 samlet(50, 2) :: 110
 samlet(20, 0) :: 0
 --- need
-pris_med_told\([^)]*\)[\s\S]*pris_med_told\( :: Kald pris_med_told inde i samlet
+pris_med_afgift\([^)]*\)[\s\S]*pris_med_afgift\( :: Kald pris_med_afgift inde i samlet
 --- hint
-Hvad koster én vare med told? Der findes allerede en funktion, der kan svare på det.
-Kald `pris_med_told(pris)`, og gang svaret med noget. Husk `return`.
+Hvad koster én vare med afgift? Der findes allerede en funktion, der kan svare på det.
+Kald `pris_med_afgift(pris)`, og gang svaret med noget. Husk `return`.
 
 # Valg
 
@@ -240,22 +240,22 @@ def er_voksen(alder):
     return alder >= 18
 ```
 
-**Din opgave:** Skriv `kan_sejle(vind, mandskab)`. Skibet kan sejle, når vinden er højst 15 **og** der er mindst 20 i mandskabet.
+**Din opgave:** Skriv `maa_koere(vind, mandskab)`. Bilen må køre ud, når vinden er højst 15 **og** der er mindst 20 i mandskabet.
 --- start
-def kan_sejle(vind, mandskab):
+def maa_koere(vind, mandskab):
     pass
 
-print(kan_sejle(10, 25))
+print(maa_koere(10, 25))
 --- sol
-def kan_sejle(vind, mandskab):
+def maa_koere(vind, mandskab):
     return vind <= 15 and mandskab >= 20
 
-print(kan_sejle(10, 25))
+print(maa_koere(10, 25))
 --- test
-kan_sejle(10, 25) :: True
-kan_sejle(15, 20) :: True
-kan_sejle(16, 30) :: False
-kan_sejle(5, 19) :: False
+maa_koere(10, 25) :: True
+maa_koere(15, 20) :: True
+maa_koere(16, 30) :: False
+maa_koere(5, 19) :: False
 --- hint
 "Højst 15" betyder, at 15 er tilladt. Hvilket tegn tager selve grænsen med?
 Skriv de to spørgsmål hver for sig først. Sæt dem derefter sammen med det ord, der kræver, at begge er sande.
@@ -353,16 +353,16 @@ Hvis du får 6 i stedet for 10 for `sum_til(4)`, mangler det sidste tal. Får du
 `for` er god, når du ved, hvor mange gange noget skal ske. `while` bruges, når du kun kender **stopbetingelsen**:
 
 ```
-vand = 10
+olie = 10
 dage = 0
-while vand > 0:
-    vand = vand - 3
+while olie > 0:
+    olie = olie - 3
     dage = dage + 1
 ```
 
 Noget inde i løkken *skal* ændre betingelsen. Ellers kører den for evigt. Det kaldes en **uendelig løkke**. Prøv det gerne: her på siden bliver programmet stoppet efter 5 sekunder.
 
-**Din opgave:** En formue fordobles hvert år. Skriv `aar_til(start, maal)`, som returnerer, hvor mange år der går, før `start` er mindst `maal`.
+**Din opgave:** Et holds budget fordobles hvert år. Skriv `aar_til(start, maal)`, som returnerer, hvor mange år der går, før `start` er mindst `maal`.
 --- start
 def aar_til(start, maal):
     aar = 0
@@ -386,9 +386,9 @@ aar_til(100, 50) :: 0
 aar_til(1, 1000) :: 10
 --- hint
 Du skal blive ved, indtil start er mindst maal. Hvilken betingelse er sand, *så længe* I ikke er der endnu?
-To ting skal ske i hver omgang: formuen vokser, og der går et år.
+To ting skal ske i hver omgang: budgettet vokser, og der går et år.
 
-## py-fizz | Mesterprøve: Rotale | 40
+## py-fizz | Mesterprøve: Signalet | 40
 Nu samler du det hele: løkke, valg og funktion.
 
 Et nyttigt værktøj er **modulo**, `%`, som giver **resten** ved division:
@@ -400,36 +400,36 @@ Et nyttigt værktøj er **modulo**, `%`, som giver **resten** ved division:
 
 Så "går n op i 3?" skrives `n % 3 == 0`.
 
-**Din opgave:** Rorgængeren råber takten. Skriv `rotale(n)`, som **returnerer**
-- `"HIV OHØJ"`, hvis n kan deles med både 3 og 5
-- `"HIV"`, hvis n kan deles med 3
-- `"OHØJ"`, hvis n kan deles med 5
+**Din opgave:** Holdets radio sender et signal for hvert tal. Skriv `signal(n)`, som **returnerer**
+- `"PING PONG"`, hvis n kan deles med både 3 og 5
+- `"PING"`, hvis n kan deles med 3
+- `"PONG"`, hvis n kan deles med 5
 - ellers tallet som tekst, for eksempel `"7"`. `str(7)` laver tal om til tekst.
 --- start
-def rotale(n):
+def signal(n):
     pass
 
 for i in range(1, 16):
-    print(rotale(i))
+    print(signal(i))
 --- sol
-def rotale(n):
+def signal(n):
     if n % 3 == 0 and n % 5 == 0:
-        return "HIV OHØJ"
+        return "PING PONG"
     elif n % 3 == 0:
-        return "HIV"
+        return "PING"
     elif n % 5 == 0:
-        return "OHØJ"
+        return "PONG"
     else:
         return str(n)
 
 for i in range(1, 16):
-    print(rotale(i))
+    print(signal(i))
 --- test
-rotale(15) :: "HIV OHØJ"
-rotale(9) :: "HIV"
-rotale(10) :: "OHØJ"
-rotale(7) :: "7"
-rotale(30) :: "HIV OHØJ"
+signal(15) :: "PING PONG"
+signal(9) :: "PING"
+signal(10) :: "PONG"
+signal(7) :: "7"
+signal(30) :: "PING PONG"
 --- hint
 Tallet 15 kan også deles med 3. Hvad sker der, hvis du spørger om 3 først?
 Den mest krævende betingelse skal stå øverst. Brug `and` til at kræve begge dele.
@@ -441,11 +441,11 @@ Kommer testen med 7 ikke igennem, så tjek, om du returnerer tallet `7` eller te
 En **liste** holder flere værdier i rækkefølge:
 
 ```
-last = ["sild", "salt", "rav"]
-last[0]          # "sild"
-last[-1]         # "rav", den sidste
+last = ["dæk", "olie", "benzin"]
+last[0]          # "dæk"
+last[-1]         # "benzin", den sidste
 len(last)        # 3
-last.append("jern")   # tilføj bagerst
+last.append("mclaren")   # tilføj bagerst
 ```
 
 Positionen kaldes et **indeks** og starter ved **0**. Tænk på det som "hvor langt er jeg fra starten?". Den første er 0 skridt væk.
@@ -457,14 +457,14 @@ Derfor er sidste gyldige indeks `len(last) - 1`. Går du længere, får du `Inde
 def yderste(liste):
     pass
 
-print(yderste(["sild", "salt", "rav"]))
+print(yderste(["dæk", "olie", "benzin"]))
 --- sol
 def yderste(liste):
     return [liste[0], liste[-1]]
 
-print(yderste(["sild", "salt", "rav"]))
+print(yderste(["dæk", "olie", "benzin"]))
 --- test
-yderste(["sild", "salt", "rav"]) :: ["sild", "rav"]
+yderste(["dæk", "olie", "benzin"]) :: ["dæk", "benzin"]
 yderste([1, 2, 3, 4]) :: [1, 4]
 yderste(["alene"]) :: ["alene", "alene"]
 --- hint
@@ -572,7 +572,7 @@ def taelling(varer):
 
     return antal
 
-print(taelling(["sild", "rav", "sild"]))
+print(taelling(["dæk", "benzin", "dæk"]))
 --- sol
 def taelling(varer):
     antal = {}
@@ -580,9 +580,9 @@ def taelling(varer):
         antal[vare] = antal.get(vare, 0) + 1
     return antal
 
-print(taelling(["sild", "rav", "sild"]))
+print(taelling(["dæk", "benzin", "dæk"]))
 --- test
-taelling(["sild", "rav", "sild"]) :: {"sild": 2, "rav": 1}
+taelling(["dæk", "benzin", "dæk"]) :: {"dæk": 2, "benzin": 1}
 taelling([]) :: {}
 taelling(["a", "a", "a"]) :: {"a": 3}
 --- hint
@@ -629,8 +629,8 @@ except\s+ZeroDivisionError :: Grib fejlen med except ZeroDivisionError
 Kør koden, som den er, og læs den røde fejl. Hvilken linje er det, der skal beskyttes af `try`?
 `return` må gerne stå inde i både `try` og `except`.
 
-## py-boss | Mesterprøve: Runelog | 60
-Du får skibets log som en liste af tekster på formen `"navn:mønter"`:
+## py-boss | Mesterprøve: Racerloggen | 60
+Du får løbets log som en liste af tekster på formen `"navn:point"`:
 
 ```
 ["Leif:30", "Astrid:50", "Leif:20"]
@@ -638,7 +638,7 @@ Du får skibets log som en liste af tekster på formen `"navn:mønter"`:
 
 `"Leif:30".split(":")` deler teksten ved kolon og giver `["Leif", "30"]`. Læg mærke til, at 30 stadig er **tekst**. `int("30")` gør den til et tal.
 
-**Din opgave:** Skriv `rigest(log)`, som lægger hver persons mønter sammen og returnerer **navnet** på den, der har flest i alt. En tom log giver `None`.
+**Din opgave:** Skriv `foerende(log)`, som lægger hver persons point sammen og returnerer **navnet** på den, der har flest i alt. En tom log giver `None`.
 
 Del problemet op, før du skriver kode:
 1. Byg en dictionary med hver persons sum.
@@ -646,30 +646,1110 @@ Del problemet op, før du skriver kode:
 
 Begge dele har du løst før.
 --- start
-def rigest(log):
+def foerende(log):
     pass
 
-print(rigest(["Leif:30", "Astrid:45", "Leif:20"]))
+print(foerende(["Leif:30", "Astrid:45", "Leif:20"]))
 --- sol
-def rigest(log):
+def foerende(log):
     sum_for = {}
     for linje in log:
-        navn, moenter = linje.split(":")
-        sum_for[navn] = sum_for.get(navn, 0) + int(moenter)
+        navn, point = linje.split(":")
+        sum_for[navn] = sum_for.get(navn, 0) + int(point)
     bedst = None
     for navn in sum_for:
         if bedst is None or sum_for[navn] > sum_for[bedst]:
             bedst = navn
     return bedst
 
-print(rigest(["Leif:30", "Astrid:45", "Leif:20"]))
+print(foerende(["Leif:30", "Astrid:45", "Leif:20"]))
 --- test
-rigest(["Leif:30", "Astrid:45", "Leif:20"]) :: "Leif"
-rigest(["Bo:9", "Eva:100"]) :: "Eva"
-rigest(["Bo:5"]) :: "Bo"
-rigest([]) :: None
+foerende(["Leif:30", "Astrid:45", "Leif:20"]) :: "Leif"
+foerende(["Bo:9", "Eva:100"]) :: "Eva"
+foerende(["Bo:5"]) :: "Bo"
+foerende([]) :: None
 --- hint
 Lav kun trin 1 først, og print din dictionary. Ser den rigtig ud, før du går videre?
-Trin 1 ligner lektionen om at tælle varer. I stedet for at lægge 1 til lægger du mønterne til.
+Trin 1 ligner lektionen om at tælle varer. I stedet for at lægge 1 til lægger du pointene til.
 Trin 2 ligner "Find den største". Her husker du et *navn* og sammenligner de summer, navnene peger på.
 Vinder Eva med 9 over 100? Så sammenligner du tekst. Husk `int()`.
+
+# Hverdagens værktøjer
+
+## py-tekst | Ryd op i tekst | 25
+Tekst fra mennesker og filer er sjældent pæn. Der er mellemrum for meget, og store og små bogstaver er blandet sammen. Tekster har **metoder**, der rydder op:
+
+```
+"  Ferrari ".strip()          # "Ferrari"
+"FERRARI".lower()             # "ferrari"
+"ferrari".capitalize()        # "Ferrari"
+"a-b-c".replace("-", " ")  # "a b c"
+"dæk,olie".split(",")      # ["dæk", "olie"]
+", ".join(["dæk", "olie"]) # "dæk, olie"
+```
+
+En tekst kan aldrig ændres. Metoderne giver en **ny** tekst, så du skal gemme eller returnere den. Derfor kan du også sætte dem efter hinanden: `tekst.strip().lower()`.
+
+**Din opgave:** Skriv `ret_navn(navn)`, som fjerner mellemrum i enderne og giver navnet stort begyndelsesbogstav og resten småt.
+--- start
+def ret_navn(navn):
+    navn.strip()
+    return navn
+
+print(ret_navn("  aSTRID "))
+--- sol
+def ret_navn(navn):
+    return navn.strip().capitalize()
+
+print(ret_navn("  aSTRID "))
+--- test
+ret_navn("  aSTRID ") :: "Astrid"
+ret_navn("LEIF") :: "Leif"
+ret_navn("bo") :: "Bo"
+--- hint
+Startkoden kalder `strip()`, men mellemrummene er der stadig. Hvor bliver den nye tekst af?
+Du kan returnere resultatet direkte og sætte endnu en metode efter den første.
+
+## py-udsnit | Klip i lister og tekst | 25
+Med **slicing** tager du et stykke af en liste eller en tekst. Du skriver `[start:slut]`, og ligesom i `range` er slutningen *ikke* med:
+
+```
+log = ["a", "b", "c", "d", "e"]
+log[1:3]    # ["b", "c"]
+log[:2]     # ["a", "b"], de første to
+log[-2:]    # ["d", "e"], de sidste to
+"2020-06-01"[:4]   # "2020"
+```
+
+Et udsnit giver aldrig `IndexError`. Beder du om mere, end der er, får du bare det, der findes.
+
+**Din opgave:** Skriv `seneste(log, antal)`, som returnerer de sidste `antal` linjer med den **nyeste først**. Den nyeste står bagerst i loggen. `liste[::-1]` giver listen baglæns.
+--- start
+def seneste(log, antal):
+    pass
+
+print(seneste(["start", "pitstop", "omgang", "mål"], 2))
+--- sol
+def seneste(log, antal):
+    return log[::-1][:antal]
+
+print(seneste(["start", "pitstop", "omgang", "mål"], 2))
+--- test
+seneste(["start", "pitstop", "omgang", "mål"], 2) :: ["mål", "omgang"]
+seneste(["start"], 5) :: ["start"]
+seneste(["a", "b"], 0) :: []
+--- hint
+Der er to skridt: vend listen, og tag et stykke. Hvilken rækkefølge er lettest?
+Når listen er vendt, står de nyeste forrest. Hvordan tager man de første `antal`?
+
+## py-standard | Argumenter med standardværdi | 25
+En parameter kan have en **standardværdi**. Så behøver man kun at skrive den, når man vil have noget andet:
+
+```
+def hils(navn, hilsen="Hej"):
+    return f"{hilsen}, {navn}"
+
+hils("Bo")                    # "Hej, Bo"
+hils("Bo", "Godmorgen")       # "Godmorgen, Bo"
+hils("Bo", hilsen="Farvel")   # navngivet argument
+```
+
+Et **navngivet argument** gør kaldet lettere at læse, især når der er mange parametre. Du møder det konstant i biblioteker, for eksempel `sorted(tal, reverse=True)`.
+
+Parametre med standardværdi skal stå **efter** dem uden.
+
+**Din opgave:** Skriv `pris_tekst(beloeb, valuta="kr", decimaler=2)`. `pris_tekst(5)` giver `"5.00 kr"`. `round` beholder ikke nuller, så brug en f-string: `f"{5:.2f}"` giver `"5.00"`. Antallet kan også komme fra en variabel: `f"{5:.{decimaler}f}"`.
+--- start
+def pris_tekst(beloeb):
+    return f"{beloeb} kr"
+
+print(pris_tekst(5))
+--- sol
+def pris_tekst(beloeb, valuta="kr", decimaler=2):
+    return f"{beloeb:.{decimaler}f} {valuta}"
+
+print(pris_tekst(5))
+--- test
+pris_tekst(5) :: "5.00 kr"
+pris_tekst(12.5, "euro") :: "12.50 euro"
+pris_tekst(99.9, decimaler=0) :: "100 kr"
+pris_tekst(1.239, "$", 1) :: "1.2 $"
+--- hint
+Begynd med linjen `def`. Hvilke to parametre skal have et `=` og en værdi?
+Inde i teksten er der to huller: beløbet med et format efter kolon og valutaen.
+
+## py-par | Gå igennem med enumerate og items | 30
+Skal du bruge både **nummer** og værdi, giver `enumerate` dig dem i par. Skal du igennem en dictionary, gør `.items()` det samme for nøgle og værdi:
+
+```
+for nr, navn in enumerate(["Astrid", "Bo"], start=1):
+    print(nr, navn)          # 1 Astrid, så 2 Bo
+
+for vare, antal in {"dæk": 3, "olie": 0}.items():
+    print(vare, antal)
+```
+
+At skrive to navne før `in` hedder **udpakning**: parret bliver delt ud på to variabler.
+
+**Din opgave:** Skriv `mangler(lager, mindst)`, som returnerer en liste med linjer som `"1. olie: 0"` for de varer, der er **færre** end `mindst` af. Nummeret tæller kun de varer, der kommer med.
+--- start
+def mangler(lager, mindst):
+    linjer = []
+
+    return linjer
+
+print(mangler({"dæk": 30, "olie": 0, "mad": 4}, 10))
+--- sol
+def mangler(lager, mindst):
+    linjer = []
+    for vare, antal in lager.items():
+        if antal < mindst:
+            nr = len(linjer) + 1
+            linjer.append(f"{nr}. {vare}: {antal}")
+    return linjer
+
+print(mangler({"dæk": 30, "olie": 0, "mad": 4}, 10))
+--- test
+mangler({"dæk": 30, "olie": 0, "mad": 4}, 10) :: ["1. olie: 0", "2. mad: 4"]
+mangler({"dæk": 30}, 10) :: []
+mangler({"dæk": 10, "mad": 9}, 10) :: ["1. mad: 9"]
+--- hint
+Løb igennem med `.items()` først, og få de rigtige varer med uden nummer.
+Nummeret må ikke tælle dem, der bliver sprunget over. Hvor mange linjer har du allerede, når du skal lave en ny?
+
+## py-poster | Lister af dictionaries | 30
+Rigtige data er næsten altid en **liste af ting med felter**: brugere, ordrer, beskeder. I Python er det en liste af dictionaries:
+
+```
+koerere = [
+    {"navn": "Astrid", "hold": "Ferrari", "point": 120},
+    {"navn": "Leif", "hold": "McLaren", "point": 300},
+]
+koerere[0]["navn"]      # "Astrid"
+
+for p in koerere:
+    print(p["navn"], p["point"])
+```
+
+Læs `koerere[0]["navn"]` fra venstre: tag første person, slå så navnet op.
+
+**Din opgave:** Skriv `hold_point(koerere, hold)`, som returnerer en ny dictionary med `"antal"` og `"point"` (summen) for kørerne på det hold.
+--- start
+koerere = [
+    {"navn": "Astrid", "hold": "Ferrari", "point": 120},
+    {"navn": "Leif", "hold": "McLaren", "point": 300},
+    {"navn": "Bo", "hold": "Ferrari", "point": 15},
+]
+
+def hold_point(koerere, hold):
+    pass
+
+print(hold_point(koerere, "Ferrari"))
+--- sol
+koerere = [
+    {"navn": "Astrid", "hold": "Ferrari", "point": 120},
+    {"navn": "Leif", "hold": "McLaren", "point": 300},
+    {"navn": "Bo", "hold": "Ferrari", "point": 15},
+]
+
+def hold_point(koerere, hold):
+    antal = 0
+    point = 0
+    for p in koerere:
+        if p["hold"] == hold:
+            antal = antal + 1
+            point = point + p["point"]
+    return {"antal": antal, "point": point}
+
+print(hold_point(koerere, "Ferrari"))
+--- test
+hold_point(koerere, "Ferrari") :: {"antal": 2, "point": 135}
+hold_point(koerere, "McLaren") :: {"antal": 1, "point": 300}
+hold_point(koerere, "Audi") :: {"antal": 0, "point": 0}
+--- hint
+Det er akkumulatoren igen, bare med to tal på én gang.
+Hver `p` i løkken er en dictionary. Hvordan læser du kørerens hold?
+Lav dictionaryen til sidst, når begge tal er færdige.
+
+## py-sorter | Sortér efter det, du vil | 30
+`sorted` giver en ny, sorteret liste. Men hvordan sorterer man dictionaries? Du fortæller, **hvad** der skal sammenlignes, med `key`:
+
+```
+def alder(p):
+    return p["alder"]
+
+sorted(koerere, key=alder)
+sorted(koerere, key=lambda p: p["alder"], reverse=True)
+```
+
+De to linjer bruger samme idé. `lambda p: p["alder"]` er en lille funktion uden navn: den får `p` og giver alderen. `reverse=True` vender rækkefølgen.
+
+`max` og `min` kan også tage en `key`: `max(koerere, key=lambda p: p["alder"])` giver **hele personen**, ikke kun alderen.
+
+**Din opgave:** Skriv `top(koerere, antal)`, som returnerer **navnene** på dem med flest point, den bedste først.
+--- start
+def top(koerere, antal):
+    pass
+
+koerere = [
+    {"navn": "Bo", "point": 15},
+    {"navn": "Leif", "point": 300},
+    {"navn": "Astrid", "point": 120},
+]
+print(top(koerere, 2))
+--- sol
+def top(koerere, antal):
+    sorteret = sorted(koerere, key=lambda p: p["point"], reverse=True)
+    navne = []
+    for p in sorteret[:antal]:
+        navne.append(p["navn"])
+    return navne
+
+koerere = [
+    {"navn": "Bo", "point": 15},
+    {"navn": "Leif", "point": 300},
+    {"navn": "Astrid", "point": 120},
+]
+print(top(koerere, 2))
+--- test
+top(koerere, 2) :: ["Leif", "Astrid"]
+top(koerere, 10) :: ["Leif", "Astrid", "Bo"]
+top([], 3) :: []
+Originalen er urørt :: koerere[0]["navn"] :: "Bo"
+--- hint
+Tre trin: sortér, tag de første, hent navnene. Hvorfor skal navnene hentes til sidst?
+`[:antal]` tager de første, også når der er færre.
+
+## py-moduler | Brug andres kode med import | 25
+Python har et stort bibliotek med færdig kode, delt op i **moduler**. Du henter et med `import`:
+
+```
+import math
+math.ceil(4.1)        # 5, rund op
+math.sqrt(16)         # 4.0
+
+import random
+random.randint(1, 6)  # et tilfældigt tal fra 1 til og med 6
+
+from math import pi   # hent kun én ting
+```
+
+Navnet foran punktummet viser, hvor funktionen kommer fra. Importer står øverst i filen.
+
+På din egen computer kan du også installere pakker, som andre har lavet: `pip install requests` i terminalen. Den bruger vi i næste kapitel.
+
+**Din opgave:** En holdbus har plads til `plads` personer. Skriv `busser(personer, plads)`, som returnerer, hvor mange busser der skal til. Brug `math.ceil`.
+--- start
+def busser(personer, plads):
+    return personer / plads
+
+print(busser(10, 4))
+--- sol
+import math
+
+def busser(personer, plads):
+    return math.ceil(personer / plads)
+
+print(busser(10, 4))
+--- test
+busser(10, 4) :: 3
+busser(8, 4) :: 2
+busser(1, 4) :: 1
+busser(0, 4) :: 0
+--- need
+math|ceil :: Brug ceil fra modulet math
+--- hint
+10 personer i busser med 4 pladser giver 2,5. Hvad skal der ske med den halve?
+Får du `NameError`? Så mangler linjen, der henter modulet.
+
+## py-kontrol | Afvis dårlige data tidligt | 30
+Du har lært at **gribe** fejl. Du kan også **kaste** dem. Får en funktion noget, den ikke kan bruge, er en tydelig fejl bedre end et forkert svar:
+
+```
+def saet_fart(fart):
+    if fart < 0:
+        raise ValueError("Farten kan ikke være negativ")
+    return fart
+```
+
+`raise` stopper funktionen med det samme. Den, der kaldte, kan gribe fejlen og læse beskeden:
+
+```
+try:
+    saet_fart(-5)
+except ValueError as fejl:
+    print(f"Ups: {fejl}")
+```
+
+Fejlen opstår nu dér, hvor problemet er, og ikke ti linjer senere et helt andet sted.
+
+**Din opgave:** Skriv `laes_alder(tekst)`, som laver teksten om til et helt tal og returnerer det. Er tallet under 0 eller over 150, så kast en `ValueError`. `int("abc")` kaster selv en `ValueError`, så den skal du ikke gøre noget ved.
+--- start
+def laes_alder(tekst):
+    return int(tekst)
+
+print(laes_alder("42"))
+--- sol
+def laes_alder(tekst):
+    alder = int(tekst)
+    if alder < 0 or alder > 150:
+        raise ValueError("Alderen skal være mellem 0 og 150")
+    return alder
+
+print(laes_alder("42"))
+--- prep
+def _proev(t):
+    try:
+        return laes_alder(t)
+    except ValueError:
+        return "afvist"
+--- test
+laes_alder("42") :: 42
+150 er tilladt :: _proev("150") :: 150
+For højt tal :: _proev("151") :: "afvist"
+Negativt tal :: _proev("-1") :: "afvist"
+Slet ikke et tal :: _proev("abc") :: "afvist"
+--- need
+raise\s+ValueError :: Kast fejlen med raise ValueError
+--- hint
+Gem tallet i en variabel først, så du kan spørge om det, før du returnerer.
+Hvilket ord samler to betingelser, når bare én af dem er nok?
+
+## py-csv | Læs en fil linje for linje | 40
+Sådan læser du en fil på din egen computer:
+
+```
+with open("lager.csv") as fil:
+    tekst = fil.read()
+```
+
+`with` lukker filen for dig bagefter, også hvis noget går galt. Her på siden er der ingen filer, så teksten er givet i en variabel. Resten af arbejdet er det samme.
+
+**CSV** er det mest brugte format til tabeller. Første linje er overskrifter, og kommaer deler kolonnerne:
+
+```
+navn,antal
+dæk,30
+olie,12
+```
+
+`tekst.splitlines()` giver en liste med linjerne.
+
+**Din opgave:** Skriv `laes_lager(tekst)`, som returnerer en liste af dictionaries som `{"navn": "dæk", "antal": 30}`. Antallet skal være et tal. Spring overskriften og tomme linjer over.
+--- start
+tekst = """navn,antal
+dæk,30
+olie,12
+
+mad,4
+"""
+
+def laes_lager(tekst):
+    varer = []
+
+    return varer
+
+print(laes_lager(tekst))
+--- sol
+tekst = """navn,antal
+dæk,30
+olie,12
+
+mad,4
+"""
+
+def laes_lager(tekst):
+    varer = []
+    for linje in tekst.splitlines()[1:]:
+        if linje.strip() == "":
+            continue
+        navn, antal = linje.split(",")
+        varer.append({"navn": navn, "antal": int(antal)})
+    return varer
+
+print(laes_lager(tekst))
+--- test
+laes_lager(tekst) :: [{"navn": "dæk", "antal": 30}, {"navn": "olie", "antal": 12}, {"navn": "mad", "antal": 4}]
+laes_lager("navn,antal\nmotor,1") :: [{"navn": "motor", "antal": 1}]
+laes_lager("navn,antal") :: []
+--- hint
+Hvilket udsnit af listen giver alt undtagen den første linje?
+`continue` springer til næste omgang i løkken. Hvornår er det nyttigt her?
+`linje.split(",")` giver to tekster. Den ene skal laves om til et tal.
+
+# Data fra nettet
+
+## py-apihvad | Hvad er et API? | 15
+Et **API** er en måde, programmer kan tale sammen på. Når en vejr-app viser temperaturen, har den ikke selv et termometer. Den spørger en **server**, som svarer med data.
+
+Det foregår over **HTTP**, det samme som din browser bruger:
+
+- Du sender en **forespørgsel** til en adresse (en **URL**), for eksempel `https://api.kodegp.test/koerere/1`.
+- Serveren sender et **svar** med en **statuskode** og data. `200` betyder, at det gik godt.
+- Data er næsten altid **JSON**, som er tekst, der ligner Pythons lister og dictionaries.
+
+En hjemmeside er lavet til mennesker. Et API er lavet til programmer: ingen farver og knapper, kun data.
+
+I de næste lektioner bruger du en **øvelsesserver**, der kører inde i din browser. Koden er den samme, som du ville skrive mod et rigtigt API. Kun adressen er en anden.
+
+Hvorfor bruger man et API i stedet for at kopiere tallene fra en hjemmeside?
+--- quiz
+- Fordi et API altid er gratis :: Mange er gratis, men langt fra alle. Tænk på, hvem svaret er lavet til.
+* Fordi svaret har en fast form, som et program kan læse :: Ja. Felterne hedder det samme hver gang, også når hjemmesiden får nyt design.
+- Fordi et API virker uden internet :: Forespørgslen skal frem til en server, så der skal være en forbindelse.
+
+## py-json | JSON: fra tekst til data | 30
+Over nettet kan man kun sende tekst. **JSON** er tekst, der beskriver data. Modulet `json` oversætter begge veje:
+
+```
+import json
+
+data = json.loads('{"navn": "Bo", "aktiv": true}')
+data["navn"]        # "Bo"
+
+json.dumps({"navn": "Bo"})   # '{"navn": "Bo"}'
+```
+
+Husk det sådan her: `loads` er *load string*, `dumps` er *dump string*.
+
+Det meste ligner Python, men tre ord er anderledes: `true`, `false` og `null` i JSON bliver til `True`, `False` og `None`.
+
+Er teksten ikke gyldig JSON, kaster `loads` en `json.JSONDecodeError`. Den er også en `ValueError`.
+
+**Din opgave:** Skriv `laes_besked(tekst)`, som returnerer feltet `besked` fra JSON-teksten. Er teksten ugyldig, returneres `"ulæselig"`. Mangler feltet, returneres `"tom"`.
+--- start
+import json
+
+def laes_besked(tekst):
+    pass
+
+print(laes_besked('{"besked": "Hej fra Ferrari"}'))
+print(laes_besked('krrrzt'))
+--- sol
+import json
+
+def laes_besked(tekst):
+    try:
+        data = json.loads(tekst)
+    except ValueError:
+        return "ulæselig"
+    return data.get("besked", "tom")
+
+print(laes_besked('{"besked": "Hej fra Ferrari"}'))
+print(laes_besked('krrrzt'))
+--- test
+laes_besked('{"besked": "Hej fra Ferrari"}') :: "Hej fra Ferrari"
+laes_besked('krrrzt') :: "ulæselig"
+laes_besked('{"fra": "Bo"}') :: "tom"
+--- hint
+To ting kan gå galt, og de skal have hver sit svar. Hvilken af dem kaster en fejl?
+Når teksten er læst, har du en almindelig dictionary. Hvilken metode giver en reserve, når nøglen mangler?
+
+## py-indlejret | Find vej i indlejrede data | 30
+Svar fra et API er tit **indlejrede**: dictionaries inde i dictionaries og lister inde i dem. Gå ét skridt ad gangen:
+
+```
+svar = {
+    "bane": "Spa",
+    "nu": {"temperatur": 14, "vind": {"styrke": 12}},
+    "prognose": [{"dag": "mandag", "temperatur": 16}],
+}
+
+svar["nu"]                         # en dictionary
+svar["nu"]["vind"]["styrke"]       # 12
+svar["prognose"][0]["temperatur"]  # 16
+```
+
+Farer du vild, så print det, du har indtil nu, eller print nøglerne med `list(svar.keys())`. En `{` betyder "slå et navn op", og en `[` betyder "vælg et nummer eller brug en løkke".
+
+**Din opgave:** Skriv `koldeste_dag(svar)`, som returnerer navnet på den koldeste dag i prognosen.
+--- start
+svar = {
+    "bane": "Spa",
+    "nu": {"temperatur": 14, "vind": {"styrke": 12, "retning": "NV"}},
+    "prognose": [
+        {"dag": "mandag", "temperatur": 16},
+        {"dag": "tirsdag", "temperatur": 19},
+        {"dag": "onsdag", "temperatur": 11},
+    ],
+}
+
+def koldeste_dag(svar):
+    pass
+
+print(koldeste_dag(svar))
+--- sol
+svar = {
+    "bane": "Spa",
+    "nu": {"temperatur": 14, "vind": {"styrke": 12, "retning": "NV"}},
+    "prognose": [
+        {"dag": "mandag", "temperatur": 16},
+        {"dag": "tirsdag", "temperatur": 19},
+        {"dag": "onsdag", "temperatur": 11},
+    ],
+}
+
+def koldeste_dag(svar):
+    koldest = min(svar["prognose"], key=lambda d: d["temperatur"])
+    return koldest["dag"]
+
+print(koldeste_dag(svar))
+--- test
+koldeste_dag(svar) :: "onsdag"
+koldeste_dag({"prognose": [{"dag": "lørdag", "temperatur": 4}, {"dag": "søndag", "temperatur": 9}]}) :: "lørdag"
+--- hint
+Hvad er `svar["prognose"]`: en dictionary eller en liste?
+Det er "Find den største" igen, bare mindst og med dictionaries. `min` med `key` kan også gøre det.
+Hvad skal returneres: hele dagen eller kun dens navn?
+
+## py-hent | Dit første API-kald | 35
+Biblioteket `requests` er det mest brugte til API-kald i Python:
+
+```
+import requests
+
+svar = requests.get("https://api.kodegp.test/koerere/1")
+svar.status_code   # 200
+svar.text          # svaret som rå tekst
+svar.json()        # svaret som dictionary eller liste
+```
+
+`svar.json()` gør det samme som `json.loads(svar.text)`.
+
+På din egen computer skal du først køre `pip install requests` i terminalen. Her er det klar. Under resultatet kan du se, hvilke kald din kode sendte.
+
+Øvelsesserveren har blandt andet:
+- `/koerere` giver en liste med alle kørere.
+- `/koerere/1` giver én kører med `id`, `navn`, `hold`, `alder` og `point`.
+
+**Din opgave:** Skriv `koerer_navn(id)`, som henter køreren med det id og returnerer navnet. Prøv gerne at printe hele svaret først.
+--- start
+import requests
+
+API = "https://api.kodegp.test"
+
+def koerer_navn(id):
+    pass
+
+print(koerer_navn(1))
+--- sol
+import requests
+
+API = "https://api.kodegp.test"
+
+def koerer_navn(id):
+    svar = requests.get(f"{API}/koerere/{id}")
+    return svar.json()["navn"]
+
+print(koerer_navn(1))
+--- test
+koerer_navn(1) :: "Astrid"
+koerer_navn(2) :: "Leif"
+koerer_navn(7) :: "Noor"
+--- need
+requests\.get :: Hent data med requests.get
+--- hint
+Adressen ender på kørerens id. Hvordan sætter man en variabel ind i en tekst?
+`svar` er ikke selve data, men hele svaret. Hvilken metode giver dig en dictionary?
+
+## py-statuskode | Gik det godt? | 35
+Et kald kan lykkes teknisk og alligevel ikke give det, du bad om. Det fortæller **statuskoden**:
+
+- `200`: her er dine data
+- `404`: det findes ikke
+- `401`: du har ikke adgang
+- `500` og op: serveren har problemer
+
+`requests` kaster **ikke** en fejl ved 404. Du får et svar med en fejlbesked i, og så går det først galt længere nede med en forvirrende `KeyError`. Tjek derfor altid, før du bruger data:
+
+```
+svar = requests.get(url)
+if svar.status_code == 404:
+    return None
+svar.raise_for_status()   # kaster HTTPError ved alle andre fejl
+return svar.json()
+```
+
+`raise_for_status()` gør ingenting, når det gik godt. Den er god til de fejl, du ikke har en særlig plan for.
+
+**Din opgave:** Skriv `hent_koerer(id)`, som returnerer køreren som dictionary, eller `None`, hvis den ikke findes. Skriv derefter `holdnavn(id)`, som returnerer kørerens `hold`. Den giver `"ukendt"`, hvis køreren ikke findes, **eller** hvis holdet er `None`.
+--- start
+import requests
+
+API = "https://api.kodegp.test"
+
+def hent_koerer(id):
+    svar = requests.get(f"{API}/koerere/{id}")
+    return svar.json()
+
+def holdnavn(id):
+    pass
+
+print(hent_koerer(1))
+print(hent_koerer(99))
+--- sol
+import requests
+
+API = "https://api.kodegp.test"
+
+def hent_koerer(id):
+    svar = requests.get(f"{API}/koerere/{id}")
+    if svar.status_code == 404:
+        return None
+    svar.raise_for_status()
+    return svar.json()
+
+def holdnavn(id):
+    koerer = hent_koerer(id)
+    if koerer is None or koerer["hold"] is None:
+        return "ukendt"
+    return koerer["hold"]
+
+print(hent_koerer(1))
+print(hent_koerer(99))
+--- test
+hent_koerer(1)["navn"] :: "Astrid"
+Kører 99 findes ikke :: hent_koerer(99) :: None
+holdnavn(2) :: "McLaren"
+Kører 6 har intet hold :: holdnavn(6) :: "ukendt"
+Kører 99 har heller ikke :: holdnavn(99) :: "ukendt"
+--- hint
+Kør startkoden. Hvad står der i svaret for kører 99, og hvilken kode fik kaldet?
+`holdnavn` kan bruge `hent_koerer`. Der er to grunde til at svare "ukendt". Hvilken skal tjekkes først?
+
+## py-parametre | Spørg mere præcist | 30
+Mange API'er lader dig filtrere, så du kun får det, du skal bruge. Det sker med **parametre** efter et spørgsmålstegn i adressen:
+
+```
+https://api.kodegp.test/koerere?hold=Ferrari&min_point=100
+```
+
+Sæt dem ikke sammen i hånden. Giv `requests` en dictionary, så bliver mellemrum og specialtegn også rigtige:
+
+```
+requests.get(f"{API}/koerere", params={"hold": "Ferrari"})
+```
+
+Parametre med værdien `None` bliver sprunget over. Det er praktisk, når et filter er valgfrit.
+
+**Din opgave:** Skriv `find_koerere(hold=None, mindst=None)`, som returnerer en liste med **navnene** på dem, der passer. API'et kender parametrene `hold` og `min_point`. Lad serveren filtrere.
+--- start
+import requests
+
+API = "https://api.kodegp.test"
+
+def find_koerere(hold=None, mindst=None):
+    svar = requests.get(f"{API}/koerere")
+    return svar.json()
+
+print(find_koerere("McLaren", 100))
+--- sol
+import requests
+
+API = "https://api.kodegp.test"
+
+def find_koerere(hold=None, mindst=None):
+    filtre = {"hold": hold, "min_point": mindst}
+    svar = requests.get(f"{API}/koerere", params=filtre)
+    svar.raise_for_status()
+    return [p["navn"] for p in svar.json()]
+
+print(find_koerere("McLaren", 100))
+--- test
+find_koerere("McLaren", 100) :: ["Leif", "Selma"]
+find_koerere("Ferrari") :: ["Astrid", "Bo"]
+find_koerere(mindst=200) :: ["Leif", "Selma"]
+Uden filtre kommer alle :: len(find_koerere()) :: 7
+--- need
+params\s*= :: Send filtrene med params
+--- hint
+Nøglerne i dictionaryen skal hedde det, som **API'et** kalder dem. Værdierne er dine egne variabler.
+Svaret er en liste af dictionaries. Brug en løkke, eller skriv `[p["navn"] for p in liste]`, som er en kort måde at bygge den nye liste på.
+
+## py-send | Send data med POST | 35
+`GET` henter. Skal du **oprette** noget, bruger du `POST` og sender data med:
+
+```
+svar = requests.post(f"{API}/koerere", json={"navn": "Eva", "hold": "Audi"})
+svar.status_code   # 201, oprettet
+svar.json()        # den nye kører, nu med et id
+```
+
+`json=` laver din dictionary om til JSON og fortæller serveren, at det er det, den får.
+
+Serveren tjekker data. Mangler der noget, svarer den `400` og forklarer hvorfor i feltet `fejl`. Der findes også `requests.put` og `requests.patch` til at ændre og `requests.delete` til at slette.
+
+**Din opgave:** Skriv `opret(navn, hold)`, som opretter en kører og returnerer det nye `id`. Siger serveren nej med `400`, så kast en `ValueError` med serverens egen fejlbesked.
+--- start
+import requests
+
+API = "https://api.kodegp.test"
+
+def opret(navn, hold):
+    pass
+
+print(opret("Eva", "Audi"))
+--- sol
+import requests
+
+API = "https://api.kodegp.test"
+
+def opret(navn, hold):
+    svar = requests.post(f"{API}/koerere", json={"navn": navn, "hold": hold})
+    if svar.status_code == 400:
+        raise ValueError(svar.json()["fejl"])
+    svar.raise_for_status()
+    return svar.json()["id"]
+
+print(opret("Eva", "Audi"))
+--- prep
+import _kodesaga as _k
+_k.nulstil()
+_id = opret("Malik", "Ferrari")
+_gemt = requests.get(f"{API}/koerere/{_id}").json()
+def _proev():
+    try:
+        return opret("", "Ferrari")
+    except ValueError as e:
+        return str(e)
+--- test
+Den nye kører får id 8 :: _id :: 8
+Navnet er gemt :: _gemt["navn"] :: "Malik"
+Holdet er gemt :: _gemt["hold"] :: "Ferrari"
+Et tomt navn afvises med serverens besked :: _proev() :: "Feltet navn mangler"
+--- hint
+Få først det gode tilfælde til at virke. Hvor i svaret står det nye id?
+Ved `400` er svaret også JSON. Print det for at se, hvad feltet hedder.
+`raise ValueError(...)` kan tage en hvilken som helst tekst, også en fra svaret.
+
+## py-noegle | API-nøgler og headers | 35
+Mange API'er vil vide, hvem du er. Du får en **API-nøgle** og sender den med i en **header**, en slags påskrift på forespørgslen:
+
+```
+headers = {"Authorization": "Bearer min-noegle"}
+svar = requests.get(url, headers=headers)
+```
+
+Er nøglen forkert, får du `401 Unauthorized`.
+
+En nøgle er en **adgangskode**. Skriv den aldrig direkte i koden. Lægger du koden på GitHub, kan alle læse den, og der findes robotter, som leder efter netop det. På din egen computer lægger man den i en *miljøvariabel* og læser den med `os.environ["API_KEY"]`.
+
+**Din opgave:** Skriv `hent_saldo(noegle)`, som henter `/konto` med nøglen i headeren og returnerer feltet `saldo`. Ved `401` skal den kaste en `ValueError`.
+--- start
+import requests
+
+API = "https://api.kodegp.test"
+NOEGLE = "demo-123"   # kun til øvelsen, ellers i en miljøvariabel
+
+def hent_saldo(noegle):
+    svar = requests.get(f"{API}/konto")
+    return svar.json()
+
+print(hent_saldo(NOEGLE))
+--- sol
+import requests
+
+API = "https://api.kodegp.test"
+NOEGLE = "demo-123"   # kun til øvelsen, ellers i en miljøvariabel
+
+def hent_saldo(noegle):
+    headers = {"Authorization": f"Bearer {noegle}"}
+    svar = requests.get(f"{API}/konto", headers=headers)
+    if svar.status_code == 401:
+        raise ValueError("Nøglen blev afvist")
+    svar.raise_for_status()
+    return svar.json()["saldo"]
+
+print(hent_saldo(NOEGLE))
+--- prep
+def _proev(n):
+    try:
+        return hent_saldo(n)
+    except ValueError:
+        return "afvist"
+--- test
+hent_saldo("demo-123") :: 120
+En forkert nøgle afvises :: _proev("gaet") :: "afvist"
+--- hint
+Kør startkoden. Hvilken statuskode står der ved kaldet?
+Headeren hedder `Authorization`, og værdien er ordet `Bearer`, et mellemrum og nøglen.
+
+## py-sider | Hent alle sider | 40
+Et API med en million rækker sender dem ikke på én gang. Det deler dem op i **sider**:
+
+```
+requests.get(f"{API}/sejre", params={"side": 1}).json()
+```
+
+```
+{
+  "side": 1,
+  "sider": 3,
+  "data": [{"id": 1, "bane": "Monaco", "praemie": 90}, ...]
+}
+```
+
+Vil du have det hele, må du spørge igen, til du har nået sidste side. En klassisk fejl er at glemme det og regne på den første side alene. Det ser rigtigt ud, men tallene er forkerte.
+
+**Din opgave:** Skriv `alle_sejre()`, som henter **alle** sider og returnerer sejrene i én liste. Du må ikke skrive tallet 3, for antallet af sider kan ændre sig.
+--- start
+import requests
+
+API = "https://api.kodegp.test"
+
+def alle_sejre():
+    svar = requests.get(f"{API}/sejre", params={"side": 1})
+    svar.raise_for_status()
+    return svar.json()["data"]
+
+print(len(alle_sejre()))
+--- sol
+import requests
+
+API = "https://api.kodegp.test"
+
+def alle_sejre():
+    sejre = []
+    side = 1
+    while True:
+        svar = requests.get(f"{API}/sejre", params={"side": side})
+        svar.raise_for_status()
+        indhold = svar.json()
+        sejre.extend(indhold["data"])
+        if side >= indhold["sider"]:
+            return sejre
+        side = side + 1
+
+print(len(alle_sejre()))
+--- prep
+import _kodesaga as _k
+_k.nulstil()
+_m = alle_sejre()
+_kald = _k.antal()
+--- test
+Alle 8 sejre er med :: len(_m) :: 8
+I rigtig rækkefølge :: [x["id"] for x in _m] :: [1, 2, 3, 4, 5, 6, 7, 8]
+Samlet præmie :: sum(x["praemie"] for x in _m) :: 650
+Ingen overflødige kald :: _kald :: 3
+--- hint
+Du ved først, hvor mange sider der er, når det første svar er kommet. Hvilken slags løkke passer til det?
+`liste.extend(flere)` lægger **alle** elementer fra `flere` bagerst. `append` ville lægge hele listen ind som ét element.
+Hvornår skal løkken stoppe? Sammenlign det sidetal, du er på, med feltet `sider`.
+
+## py-robust | Når nettet driller | 45
+På din egen computer går næsten intet galt. Over nettet går alt galt før eller siden. Tre vaner hjælper:
+
+**1. Sæt altid en timeout.** Uden den kan programmet vente for evigt:
+
+```
+requests.get(url, timeout=5)
+```
+
+**2. Grib netværksfejl.** Ingen forbindelse, timeout og `raise_for_status` kaster alle en undertype af `requests.exceptions.RequestException`:
+
+```
+try:
+    svar = requests.get(url, timeout=5)
+    svar.raise_for_status()
+except requests.exceptions.RequestException as fejl:
+    print(f"Kunne ikke hente: {fejl}")
+```
+
+**3. Prøv igen, når det giver mening.** Ved `503` er serveren overbelastet, og om lidt virker det måske. Ved `404` hjælper det ikke at spørge igen. I et rigtigt program venter man lidt mellem forsøgene med `time.sleep(1)`.
+
+**Din opgave:** Skriv `hent(sti, forsoeg=3)`, som returnerer data fra API'et:
+- Går det godt, returneres `svar.json()` med det samme.
+- Er koden 500 eller højere, eller er der en netværksfejl, prøves der igen, højst `forsoeg` gange i alt.
+- Ved andre fejl, og når forsøgene er brugt, returneres `None`.
+- Brug en timeout på 5 sekunder.
+
+`/ustabil` virker i tredje forsøg, `/nede` virker aldrig, og `/langsom` svarer først efter 10 sekunder.
+--- start
+import requests
+
+API = "https://api.kodegp.test"
+
+def hent(sti, forsoeg=3):
+    svar = requests.get(API + sti)
+    return svar.json()
+
+print(hent("/ustabil"))
+--- sol
+import requests
+
+API = "https://api.kodegp.test"
+
+def hent(sti, forsoeg=3):
+    for i in range(forsoeg):
+        try:
+            svar = requests.get(API + sti, timeout=5)
+        except requests.exceptions.RequestException:
+            continue
+        if svar.ok:
+            return svar.json()
+        if svar.status_code < 500:
+            return None
+    return None
+
+print(hent("/ustabil"))
+--- prep
+import _kodesaga as _k
+def _maal(sti, n=3):
+    _k.nulstil()
+    r = hent(sti, n)
+    return [r, _k.antal()]
+--- test
+Et godt svar kommer i første forsøg :: _maal("/koerere/3")[1] :: 1
+/ustabil lykkes i tredje forsøg :: _maal("/ustabil") :: [{"status": "klar"}, 3]
+/ustabil med kun to forsøg :: _maal("/ustabil", 2) :: [None, 2]
+/nede giver op efter tre :: _maal("/nede") :: [None, 3]
+404 prøves ikke igen :: _maal("/koerere/99") :: [None, 1]
+/langsom giver timeout hver gang :: _maal("/langsom") :: [None, 3]
+--- hint
+En `for`-løkke kan styre antallet af forsøg. `return` inde i den stopper med det samme.
+Skriv først en version uden `try`, der klarer `/ustabil` og 404. Hvad skal der ske, når løkken løber ud?
+Kun selve kaldet behøver stå i `try`. I `except` kan du bruge `continue` til at gå videre til næste forsøg.
+
+## py-tavle | Hent VM-stillingen i Formel 1 | 45
+Nu skal du bruge et **rigtigt** API. Jolpica er et åbent API med resultater fra Formel 1, og det kræver ingen nøgle:
+
+```
+https://api.jolpi.ca/ergast/f1/2026/driverstandings.json
+```
+
+Her på siden svarer øvelsesserveren med en gemt kopi af slutstillingen for 2026. Kører du den samme kode på din egen computer, kommer svaret direkte fra Jolpica.
+
+Rigtige svar er tit pakket godt ind. Kørerne ligger fem trin nede:
+
+```
+svar["MRData"]["StandingsTable"]["StandingsLists"][0]["DriverStandings"]
+```
+
+Hver kører ser sådan ud. Læg mærke til, at tallene er **tekst**:
+
+```
+{"position": "1", "points": "442", "wins": "10",
+ "Driver": {"code": "ANT", "familyName": "Antonelli"},
+ "Constructors": [{"name": "Mercedes"}]}
+```
+
+Kolonner i en tavle skal stå lige under hinanden. Det klarer f-strings: `{navn:<12}` fylder op til 12 tegn med mellemrum **efter** teksten, og `{point:>4}` fylder op til 4 tegn **foran**.
+
+**Din opgave:** Skriv `tavle(antal)`, som returnerer en liste med én linje for hver af de øverste kørere. En linje har placering (2 tegn, højrestillet), et mellemrum, efternavn (12 tegn), hold (16 tegn) og point (4 tegn, højrestillet). Har en kører kørt for flere hold, så brug det **sidste**.
+--- start
+import requests
+
+URL = "https://api.jolpi.ca/ergast/f1/2026/driverstandings.json"
+
+def tavle(antal):
+    svar = requests.get(URL, timeout=5)
+    svar.raise_for_status()
+    linjer = []
+
+    return linjer
+
+for linje in tavle(10):
+    print(linje)
+--- sol
+import requests
+
+URL = "https://api.jolpi.ca/ergast/f1/2026/driverstandings.json"
+
+def tavle(antal):
+    svar = requests.get(URL, timeout=5)
+    svar.raise_for_status()
+    stilling = svar.json()["MRData"]["StandingsTable"]["StandingsLists"][0]["DriverStandings"]
+    linjer = []
+    for k in stilling[:antal]:
+        navn = k["Driver"]["familyName"]
+        hold = k["Constructors"][-1]["name"]
+        linjer.append(f"{k['position']:>2} {navn:<12}{hold:<16}{k['points']:>4}")
+    return linjer
+
+for linje in tavle(10):
+    print(linje)
+--- test
+Verdensmesteren :: tavle(1) :: [" 1 Antonelli   Mercedes         442"]
+Nummer ti :: tavle(10)[9] :: "10 Gasly       Alpine F1 Team    54"
+Lawson skiftede hold :: tavle(9)[8] :: " 9 Lawson      Red Bull          91"
+Antallet passer :: len(tavle(5)) :: 5
+--- hint
+Gå ét trin ned ad gangen, og print `list(svar.json().keys())` undervejs. Hvad er en dictionary, og hvad er en liste?
+Hent navn, hold og point ud i hver sin variabel først. Sæt dem derefter sammen i én f-string.
+Det sidste hold i listen har indeks `-1`. Mellem placering og navn skal der stå et mellemrum i selve f-stringen.
+
+## py-apiboss | Mesterprøve: Mesterskabet | 70
+Nu skal det hele spille sammen: kald, sider, dictionaries og sortering. Du kombinerer data fra **to** steder, præcis som man gør i rigtige programmer.
+
+- `/koerere` giver alle kørere med `id` og `navn`.
+- `/sejre?side=1` giver sejre, delt op i sider. Hver sejr har et `koerer_id` og en `praemie`, men ikke kørerens navn.
+
+**Din opgave:** Skriv `rapport()`, som returnerer en liste af dictionaries, én for hver kører **med mindst én sejr**:
+
+```
+{"navn": "Leif", "sejre": 2, "praemie": 180}
+```
+
+Sortér efter samlet præmie med den største først.
+
+Del det op i små funktioner, så du kan prøve dem hver for sig. Hent kørerne **én** gang, og lav et opslag fra id til navn. Et kald pr. sejr ville virke, men være langsomt.
+--- start
+import requests
+
+API = "https://api.kodegp.test"
+
+def rapport():
+    pass
+
+print(rapport())
+--- sol
+import requests
+
+API = "https://api.kodegp.test"
+
+def hent(sti, params=None):
+    svar = requests.get(API + sti, params=params, timeout=5)
+    svar.raise_for_status()
+    return svar.json()
+
+def alle_sejre():
+    sejre = []
+    side = 1
+    while True:
+        indhold = hent("/sejre", {"side": side})
+        sejre.extend(indhold["data"])
+        if side >= indhold["sider"]:
+            return sejre
+        side = side + 1
+
+def rapport():
+    navne = {}
+    for p in hent("/koerere"):
+        navne[p["id"]] = p["navn"]
+
+    linjer = {}
+    for m in alle_sejre():
+        navn = navne[m["koerer_id"]]
+        if navn not in linjer:
+            linjer[navn] = {"navn": navn, "sejre": 0, "praemie": 0}
+        linjer[navn]["sejre"] += 1
+        linjer[navn]["praemie"] += m["praemie"]
+    return sorted(linjer.values(), key=lambda x: x["praemie"], reverse=True)
+
+print(rapport())
+--- prep
+import _kodesaga as _k
+_k.nulstil()
+_r = rapport()
+_kald = _k.antal()
+--- test
+Fire kørere har sejre :: len(_r) :: 4
+Den bedste :: _r[0] :: {"navn": "Selma", "sejre": 2, "praemie": 275}
+Rækkefølgen :: [x["navn"] for x in _r] :: ["Selma", "Leif", "Astrid", "Signe"]
+Astrid har tre :: _r[2] :: {"navn": "Astrid", "sejre": 3, "praemie": 175}
+Højst fire kald i alt :: _kald <= 4 :: True
+--- hint
+Begynd med at hente sejrene fra alle sider. Den funktion har du skrevet før.
+Lav en dictionary, hvor nøglen er kørerens id, og værdien er navnet. Så er navnet kun ét opslag væk.
+At samle pr. kører ligner "Opslag med dictionaries": er navnet nyt, så start på 0, ellers læg til.
+Til sidst er værdierne i din dictionary de færdige linjer. `.values()` giver dem, og `sorted` med `key` ordner dem.

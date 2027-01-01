@@ -4,7 +4,7 @@
 C# er sproget bag .NET og bruges til webservere, spil i Unity og programmer til Windows. Sådan skriver man noget ud:
 
 ```
-Console.WriteLine("Skibet er klar");
+Console.WriteLine("Bilen er klar");
 ```
 
 Tre ting er anderledes end i mange andre sprog:
@@ -17,14 +17,14 @@ C# bliver **kompileret**: hele programmet bliver tjekket, *før* det kører. Er 
 
 **Din opgave:** Programmet har to fejl. Kør det, læs beskeden, ret, og kør igen. Det skal skrive to linjer.
 --- start
-Console.WriteLine("Hejs sejlet!")
-Console.Writeline("Vi sejler ved daggry");
+Console.WriteLine("Start motorerne!")
+Console.Writeline("Lyset bliver grønt");
 --- sol
-Console.WriteLine("Hejs sejlet!");
-Console.WriteLine("Vi sejler ved daggry");
+Console.WriteLine("Start motorerne!");
+Console.WriteLine("Lyset bliver grønt");
 --- out
-Hejs sejlet!
-Vi sejler ved daggry
+Start motorerne!
+Lyset bliver grønt
 --- hint
 Compileren siger, hvilken linje den gik i stå på. Hvad er der på slutningen af linje 2, som linje 1 mangler?
 Sammenlign `WriteLine` bogstav for bogstav på de to linjer.
@@ -34,7 +34,7 @@ I C# hører typen til **variablen**, og den kan aldrig ændres:
 
 ```
 int mandskab = 30;
-string navn = "Ormen";
+string navn = "Lynet";
 bool klar = true;
 double fart = 12.5;
 decimal pris = 99.95m;
@@ -44,7 +44,7 @@ Skriver du `var`, finder compileren selv typen ud fra værdien. Typen er stadig 
 
 Hvorfor to slags decimaltal? `double` er hurtig, men gemmer tal binært, så 0,1 ikke kan skrives helt præcist. `decimal` regner præcist i titalssystemet. Brug **altid** `decimal` til penge. Bogstavet `m` fortæller, at tallet er en `decimal`.
 
-**Din opgave:** Et skjold koster 249,50. Lav variablen `total` af typen `decimal`, der er prisen for alle skjolde.
+**Din opgave:** En hjelm koster 249,50. Lav variablen `total` af typen `decimal`, der er prisen for alle hjelme.
 --- start
 int antal = 3;
 decimal stykpris = 249.50;
@@ -100,28 +100,28 @@ int Dobbelt(int x) => x * 2;   // kort form
 - `$"..."` sætter værdier ind i tekst. `{fart:F1}` viser én decimal.
 
 ```
-$"{navn} sejler {fart:F1} knob"
+$"{navn} kører {fart:F1} km/t"
 ```
 
-**Din opgave:** Skriv `Rejse(string skib, double km, double timer)`, som returnerer for eksempel `Ormen: 12.5 km/t`. Vis farten med én decimal.
+**Din opgave:** Skriv `Rejse(string bil, double km, double timer)`, som returnerer for eksempel `Lynet: 12.5 km/t`. Vis farten med én decimal.
 --- start
-string Rejse(string skib, double km, double timer)
+string Rejse(string bil, double km, double timer)
 {
 
 }
 
-Console.WriteLine(Rejse("Ormen", 100, 8));
+Console.WriteLine(Rejse("Lynet", 100, 8));
 --- sol
-string Rejse(string skib, double km, double timer)
+string Rejse(string bil, double km, double timer)
 {
     double fart = km / timer;
-    return $"{skib}: {fart:F1} km/t";
+    return $"{bil}: {fart:F1} km/t";
 }
 
-Console.WriteLine(Rejse("Ormen", 100, 8));
+Console.WriteLine(Rejse("Lynet", 100, 8));
 --- test
-Rejse("Ormen", 100, 8) :: "Ormen: 12.5 km/t"
-Rejse("Svanen", 10, 3) :: "Svanen: 3.3 km/t"
+Rejse("Lynet", 100, 8) :: "Lynet: 12.5 km/t"
+Rejse("Pilen", 10, 3) :: "Pilen: 3.3 km/t"
 --- hint
 Regn farten ud først, og gem den i en variabel. Hvad skal deles med hvad?
 Får du for mange decimaler? Kig på `:F1` i eksemplet.
@@ -138,11 +138,11 @@ else { ... }
 Skal du vælge én værdi ud fra en anden, er et **switch-udtryk** ofte klarere:
 
 ```
-string rang = guld switch
+string rang = point switch
 {
-    > 1000 => "jarl",
-    > 100  => "bonde",
-    _      => "træl"
+    > 1000 => "mester",
+    > 100  => "podie",
+    _      => "rookie"
 };
 ```
 
@@ -179,15 +179,138 @@ Vejr(3) :: "stille"
 Hvilken grænse skal stå øverst, så 25 ikke bliver til "blæst"?
 Hele switch-udtrykket er en værdi, så du kan skrive `return vind switch { ... };`. Husk semikolon til sidst.
 
+## cs-loekker | Gentag med for og while | 30
+En **for**-løkke passer, når du ved, hvor mange gange noget skal ske. Den har tre dele: start, betingelse og skridt:
+
+```
+for (int i = 1; i <= 3; i++)
+{
+    Console.WriteLine(i);   // 1, 2, 3
+}
+```
+
+En **while**-løkke passer, når du kun kender stopbetingelsen:
+
+```
+int ladning = 100;
+while (ladning > 20)
+{
+    ladning -= 30;
+}
+```
+
+`i++` betyder "læg 1 til", og `ladning -= 30` betyder "træk 30 fra". `break` stopper en løkke helt, og `continue` springer til næste omgang.
+
+**Din opgave:** Skriv `Opladning(int start, int maal)`, som returnerer, hvor mange timer der går, før batteriet er på mindst `maal`. Det stiger med 15 i timen. Skriv også `SumTil(int n)`, som lægger tallene fra 1 **til og med** n sammen.
+--- start
+int Opladning(int start, int maal)
+{
+    int timer = 0;
+
+    return timer;
+}
+
+int SumTil(int n)
+{
+    int sum = 0;
+
+    return sum;
+}
+
+Console.WriteLine(Opladning(10, 80));
+Console.WriteLine(SumTil(4));
+--- sol
+int Opladning(int start, int maal)
+{
+    int timer = 0;
+    while (start < maal)
+    {
+        start += 15;
+        timer++;
+    }
+    return timer;
+}
+
+int SumTil(int n)
+{
+    int sum = 0;
+    for (int i = 1; i <= n; i++)
+    {
+        sum += i;
+    }
+    return sum;
+}
+
+Console.WriteLine(Opladning(10, 80));
+Console.WriteLine(SumTil(4));
+--- test
+Opladning(10, 80) :: 5
+Opladning(65, 80) :: 1
+Opladning(90, 80) :: 0
+SumTil(4) :: 10
+SumTil(100) :: 5050
+SumTil(0) :: 0
+--- hint
+Hvilken af de to metoder ved fra starten, hvor mange omgange der skal til?
+I `Opladning` skal to ting ske i hver omgang: batteriet stiger, og der går en time.
+Får du 6 for `SumTil(4)`, mangler det sidste tal. Skal betingelsen være `<` eller `<=`?
+
+## cs-tekst | Arbejd med tekst | 30
+En `string` har metoder til det, man oftest skal:
+
+```
+"  Ferrari ".Trim()             // "Ferrari"
+"ferrari".ToUpper()             // "FERRARI"
+"dæk;olie".Split(';')        // array med "dæk" og "olie"
+"log-2020".StartsWith("log") // true
+"Lynet".Substring(0, 1)      // "L", 1 tegn fra plads 0
+"Lynet".Substring(1)         // "ynet", resten
+string.IsNullOrWhiteSpace("  ")  // true
+string.Join(", ", liste)     // samler en liste til én tekst
+```
+
+En string kan aldrig ændres. Hver metode giver en **ny**, så `navn.Trim();` alene på en linje gør ingen forskel.
+
+**Din opgave:** Skriv `RetNavn(string navn)`, som fjerner mellemrum i enderne og giver navnet stort begyndelsesbogstav og resten småt. Er navnet tomt eller kun mellemrum, returneres `"Ukendt"`.
+--- start
+string RetNavn(string navn)
+{
+    navn.Trim();
+    return navn;
+}
+
+Console.WriteLine(RetNavn("  aSTRID "));
+--- sol
+string RetNavn(string navn)
+{
+    if (string.IsNullOrWhiteSpace(navn))
+    {
+        return "Ukendt";
+    }
+    var rent = navn.Trim();
+    return rent.Substring(0, 1).ToUpper() + rent.Substring(1).ToLower();
+}
+
+Console.WriteLine(RetNavn("  aSTRID "));
+--- test
+RetNavn("  aSTRID ") :: "Astrid"
+RetNavn("bo") :: "Bo"
+RetNavn("X") :: "X"
+RetNavn("   ") :: "Ukendt"
+RetNavn("") :: "Ukendt"
+--- hint
+Klar det tomme navn som det første. Hvad ville `Substring(0, 1)` gøre ved en tom tekst?
+Del navnet i to: det første tegn og resten. De skal behandles hver for sig og sættes sammen med `+`.
+
 # Samlinger og objekter
 
 ## cs-liste | Lister og foreach | 30
 En `List<T>` er en liste, hvor **alle elementer har samme type**. Typen står i spidse klammer:
 
 ```
-var last = new List<string> { "sild", "salt" };
-last.Add("rav");
-last[0];          // "sild"
+var last = new List<string> { "dæk", "olie" };
+last.Add("benzin");
+last[0];          // "dæk"
 last.Count;       // 3
 
 foreach (var vare in last)
@@ -258,8 +381,8 @@ Dictionary<string, int> Taelling(List<string> varer)
     return antal;
 }
 
-var t = Taelling(new List<string> { "sild", "rav", "sild" });
-Console.WriteLine(t["sild"]);
+var t = Taelling(new List<string> { "dæk", "benzin", "dæk" });
+Console.WriteLine(t["dæk"]);
 --- sol
 Dictionary<string, int> Taelling(List<string> varer)
 {
@@ -278,11 +401,11 @@ Dictionary<string, int> Taelling(List<string> varer)
     return antal;
 }
 
-var t = Taelling(new List<string> { "sild", "rav", "sild" });
-Console.WriteLine(t["sild"]);
+var t = Taelling(new List<string> { "dæk", "benzin", "dæk" });
+Console.WriteLine(t["dæk"]);
 --- test
-Taelling(new List<string> { "sild", "rav", "sild" })["sild"] :: 2
-Taelling(new List<string> { "sild", "rav", "sild" })["rav"] :: 1
+Taelling(new List<string> { "dæk", "benzin", "dæk" })["dæk"] :: 2
+Taelling(new List<string> { "dæk", "benzin", "dæk" })["benzin"] :: 1
 Taelling(new List<string>()).Count :: 0
 --- hint
 Hvad skal der ske, første gang du ser en vare? Og anden gang?
@@ -292,10 +415,10 @@ Du kan ikke lægge 1 til noget, der ikke findes endnu. Tjek med `ContainsKey` f�
 En klasse beskriver, hvad et objekt består af. Data ligger i **properties** (egenskaber):
 
 ```
-var leif = new Kriger { Navn = "Leif", Liv = 80 };
-leif.Liv -= 10;
+var nova = new Motor { Navn = "Nova", Liv = 80 };
+nova.Liv -= 10;
 
-class Kriger
+class Motor
 {
     public string Navn { get; set; } = "";
     public int Liv { get; set; }
@@ -310,38 +433,38 @@ class Kriger
 
 I en fil med løse sætninger skal klasserne stå **nederst**.
 
-**Din opgave:** Lav klassen `Skib` med `Navn`, `Aarer` og den beregnede egenskab `Mandskab`, som er to mand pr. åre plus en styrmand.
+**Din opgave:** Lav klassen `Team` med `Navn`, `Vogne` og den beregnede egenskab `Mandskab`, som er to mand pr. vogn plus en chef.
 --- start
-var s = new Skib { Navn = "Ormen", Aarer = 17 };
+var s = new Team { Navn = "Lynet", Vogne = 17 };
 Console.WriteLine($"{s.Navn}: {s.Mandskab} mand");
 
-class Skib
+class Team
 {
 
 }
 --- sol
-var s = new Skib { Navn = "Ormen", Aarer = 17 };
+var s = new Team { Navn = "Lynet", Vogne = 17 };
 Console.WriteLine($"{s.Navn}: {s.Mandskab} mand");
 
-class Skib
+class Team
 {
     public string Navn { get; set; } = "";
-    public int Aarer { get; set; }
-    public int Mandskab => Aarer * 2 + 1;
+    public int Vogne { get; set; }
+    public int Mandskab => Vogne * 2 + 1;
 }
 --- prep
-var _s = new Skib { Navn = "Svanen", Aarer = 10 };
-_s.Aarer = 12;
+var _s = new Team { Navn = "Pilen", Vogne = 10 };
+_s.Vogne = 12;
 --- test
-new Skib { Navn = "Ormen", Aarer = 17 }.Mandskab :: 35
-Følger med, når Aarer ændres :: _s.Mandskab :: 25
-_s.Navn :: "Svanen"
+new Team { Navn = "Lynet", Vogne = 17 }.Mandskab :: 35
+Følger med, når Vogne ændres :: _s.Mandskab :: 25
+_s.Navn :: "Pilen"
 --- hint
 Hvilken af egenskaberne skal *ikke* have `{ get; set; }`, fordi den kan regnes ud?
 Kig på `Lever` i eksemplet. `=>` peger på det udtryk, der skal regnes ud.
 
 ## cs-indkapsling | Beskyt objektet | 35
-Kan alle skrive `kiste.Guld = -500`, er klassen ikke meget værd. Lad andre **læse**, men kun klassen selv **ændre**:
+Kan alle skrive `boks.Point = -500`, er klassen ikke meget værd. Lad andre **læse**, men kun klassen selv **ændre**:
 
 ```
 public int Liv { get; private set; }
@@ -350,63 +473,63 @@ public int Liv { get; private set; }
 En **konstruktør** har samme navn som klassen og sørger for, at objektet starter rigtigt. Er noget forkert, kan du kaste en **exception**:
 
 ```
-public Kriger(int liv)
+public Motor(int liv)
 {
     if (liv <= 0) throw new ArgumentException("Liv skal være positivt");
     Liv = liv;
 }
 ```
 
-Nu kan der slet ikke findes en ugyldig kriger. Det er stærkere end at huske at tjekke alle steder.
+Nu kan der slet ikke findes en ugyldig motor. Det er stærkere end at huske at tjekke alle steder.
 
-**Din opgave:** Gør `Kiste` færdig:
-- `Guld` kan kun ændres inde fra klassen.
-- Konstruktøren `Kiste(int guld)` afviser negative tal med `ArgumentException`.
+**Din opgave:** Gør `Boks` færdig:
+- `Point` kan kun ændres inde fra klassen.
+- Konstruktøren `Boks(int point)` afviser negative tal med `ArgumentException`.
 - `TagUd(int antal)` trækker fra og returnerer `true`. Er der ikke nok, sker der intet, og den returnerer `false`.
 --- start
-var k = new Kiste(100);
+var k = new Boks(100);
 Console.WriteLine(k.TagUd(30));
-Console.WriteLine(k.Guld);
+Console.WriteLine(k.Point);
 
-class Kiste
+class Boks
 {
-    public int Guld { get; set; }
+    public int Point { get; set; }
 }
 --- sol
-var k = new Kiste(100);
+var k = new Boks(100);
 Console.WriteLine(k.TagUd(30));
-Console.WriteLine(k.Guld);
+Console.WriteLine(k.Point);
 
-class Kiste
+class Boks
 {
-    public int Guld { get; private set; }
+    public int Point { get; private set; }
 
-    public Kiste(int guld)
+    public Boks(int point)
     {
-        if (guld < 0) throw new ArgumentException("Guld kan ikke være negativt");
-        Guld = guld;
+        if (point < 0) throw new ArgumentException("Point kan ikke være negativt");
+        Point = point;
     }
 
     public bool TagUd(int antal)
     {
-        if (antal > Guld) return false;
-        Guld -= antal;
+        if (antal > Point) return false;
+        Point -= antal;
         return true;
     }
 }
 --- prep
-var _k = new Kiste(50);
+var _k = new Boks(50);
 var _a = _k.TagUd(20);
 var _b = _k.TagUd(500);
 var _fejl = "ingen";
-try { new Kiste(-1); } catch (ArgumentException) { _fejl = "afvist"; }
+try { new Boks(-1); } catch (ArgumentException) { _fejl = "afvist"; }
 --- test
 Udtag på 20 lykkes :: _a :: true
 Udtag på 500 afvises :: _b :: false
-Der er 30 tilbage :: _k.Guld :: 30
-Negativt guld afvises :: _fejl :: "afvist"
+Der er 30 tilbage :: _k.Point :: 30
+Negativt beløb afvises :: _fejl :: "afvist"
 --- need
-private\s+set|Guld\s*\{\s*get;\s*\} :: Guld må ikke kunne ændres udefra
+private\s+set|Point\s*\{\s*get;\s*\} :: Point må ikke kunne ændres udefra
 --- hint
 Begynd med konstruktøren. Hvad skal tjekkes, *før* værdien bliver gemt?
 Fejlen `CS1729` i starten betyder, at der ikke findes en konstruktør, som tager ét tal.
@@ -431,57 +554,117 @@ kaelenavn ?? "ukendt"    // reserveværdi, hvis null
 
 `?.` stopper pænt i stedet for at gå ned. `??` giver noget andet i stedet.
 
-**Din opgave:** Skriv `Havn(Skib? skib)`, som returnerer navnet på skibets hjemhavn med store bogstaver. Mangler skibet **eller** havnen, så returnér `"UKENDT"`.
+**Din opgave:** Skriv `Holdnavn(Bil? bil)`, som returnerer navnet på bilens hold med store bogstaver. Mangler bilen **eller** holdet, så returnér `"UKENDT"`.
 --- start
-string Havn(Skib? skib)
+string Holdnavn(Bil? bil)
 {
-    return skib.Hjemhavn.ToUpper();
+    return bil.Hold.ToUpper();
 }
 
-Console.WriteLine(Havn(new Skib { Hjemhavn = "Ribe" }));
-Console.WriteLine(Havn(null));
+Console.WriteLine(Holdnavn(new Bil { Hold = "Ferrari" }));
+Console.WriteLine(Holdnavn(null));
 
-class Skib
+class Bil
 {
-    public string? Hjemhavn { get; set; }
+    public string? Hold { get; set; }
 }
 --- sol
-string Havn(Skib? skib)
+string Holdnavn(Bil? bil)
 {
-    return skib?.Hjemhavn?.ToUpper() ?? "UKENDT";
+    return bil?.Hold?.ToUpper() ?? "UKENDT";
 }
 
-Console.WriteLine(Havn(new Skib { Hjemhavn = "Ribe" }));
-Console.WriteLine(Havn(null));
+Console.WriteLine(Holdnavn(new Bil { Hold = "Ferrari" }));
+Console.WriteLine(Holdnavn(null));
 
-class Skib
+class Bil
 {
-    public string? Hjemhavn { get; set; }
+    public string? Hold { get; set; }
 }
 --- test
-Havn(new Skib { Hjemhavn = "Ribe" }) :: "RIBE"
-Havn(new Skib()) :: "UKENDT"
-Havn(null) :: "UKENDT"
+Holdnavn(new Bil { Hold = "Ferrari" }) :: "FERRARI"
+Holdnavn(new Bil()) :: "UKENDT"
+Holdnavn(null) :: "UKENDT"
 --- hint
 Hvor mange ting på linjen kan være `null`? Hver af dem har brug for beskyttelse.
 Hvad bliver hele udtrykket til, når `?.` stopper? Den værdi kan `??` tage sig af.
+
+## cs-tryparse | Gør tekst til tal uden at gå ned | 30
+Det, en bruger skriver, og det, der står i en fil, er **tekst**. `int.Parse` laver det om til et tal, men kaster en `FormatException`, hvis det ikke kan lade sig gøre:
+
+```
+int.Parse("42");    // 42
+int.Parse("hest");  // FormatException
+```
+
+Når du **forventer**, at det kan gå galt, er `TryParse` bedre. Den svarer `true` eller `false` og lægger tallet i en `out`-variabel:
+
+```
+if (int.TryParse(tekst, out var tal))
+{
+    Console.WriteLine(tal * 2);
+}
+```
+
+Tommelfingerregel: exceptions er til det uventede. En bruger, der skriver forkert, er ikke uventet.
+
+**Din opgave:** Skriv `Sum(string linje)`, som får tal adskilt af semikolon, for eksempel `"10;x;5"`, og returnerer summen. Det, der ikke er et tal, springes over.
+--- start
+int Sum(string linje)
+{
+    int sum = 0;
+    foreach (var del in linje.Split(';'))
+    {
+        sum += int.Parse(del);
+    }
+    return sum;
+}
+
+Console.WriteLine(Sum("10;20;5"));
+Console.WriteLine(Sum("10;x;5"));
+--- sol
+int Sum(string linje)
+{
+    int sum = 0;
+    foreach (var del in linje.Split(';'))
+    {
+        if (int.TryParse(del, out var tal))
+        {
+            sum += tal;
+        }
+    }
+    return sum;
+}
+
+Console.WriteLine(Sum("10;20;5"));
+Console.WriteLine(Sum("10;x;5"));
+--- test
+Sum("10;20;5") :: 35
+Sum("10;x;5") :: 15
+Sum("") :: 0
+Sum("-3;3;1") :: 1
+--- need
+TryParse :: Brug int.TryParse
+--- hint
+Kør startkoden, og læs fejlen. Hvilken linje kan ikke tåle teksten "x"?
+`TryParse` giver en `bool`, så den kan stå direkte i en `if`. Hvor er tallet bagefter?
 
 ## cs-interface | Interfaces og records | 35
 Et **interface** er en kontrakt: "den her type *kan* det her". Det siger intet om hvordan:
 
 ```
-interface IVaaben
+interface IDaek
 {
-    int Skade();
+    int Greb();
 }
 
-class Oekse : IVaaben
+class Bloede : IDaek
 {
-    public int Skade() => 12;
+    public int Greb() => 12;
 }
 ```
 
-Kode, der tager en `IVaaben`, virker med alle våben, også dem, der bliver skrevet næste år. Det er grundlaget for meget kode i .NET.
+Kode, der tager en `IDaek`, virker med alle slags dæk, også dem, der bliver skrevet næste år. Det er grundlaget for meget kode i .NET.
 
 En **record** er en kort måde at lave en type, der kun er data:
 
@@ -545,6 +728,84 @@ record\s+Kvadrat :: Lav Kvadrat som en record
 En record kan have en krop ligesom en klasse: `record Navn(...) : IFigur { ... }`.
 Metoden fra interfacet skal være `public`, ellers får du `CS0737`.
 
+## cs-enum | Faste valg med enum | 30
+Har noget kun nogle få mulige værdier, er en tekst farlig. `"Aktiv"`, `"aktiv"` og `"aktvi"` er tre forskellige, og compileren opdager det ikke. En **enum** er en type med en fast liste af navne:
+
+```
+enum Tilstand { Planlagt, IGang, Slut }
+
+var t = Tilstand.IGang;
+if (t == Tilstand.Slut) { ... }
+```
+
+Nu er en stavefejl en compilerfejl. En enum går godt sammen med et switch-udtryk:
+
+```
+var tekst = t switch
+{
+    Tilstand.Slut => "Færdig",
+    _ => "Ikke færdig endnu"
+};
+```
+
+**Din opgave:** Gør `Traening` færdig:
+- Den starter som `Planlagt`.
+- `Naeste()` flytter den fra `Planlagt` til `IGang` og fra `IGang` til `Slut`.
+- Er den allerede `Slut`, kaster `Naeste()` en `InvalidOperationException`.
+- Andre må læse `Tilstand`, men ikke ændre den.
+--- start
+var m = new Traening();
+m.Naeste();
+Console.WriteLine(m.Tilstand);
+
+enum Tilstand { Planlagt, IGang, Slut }
+
+class Traening
+{
+
+}
+--- sol
+var m = new Traening();
+m.Naeste();
+Console.WriteLine(m.Tilstand);
+
+enum Tilstand { Planlagt, IGang, Slut }
+
+class Traening
+{
+    public Tilstand Tilstand { get; private set; } = Tilstand.Planlagt;
+
+    public void Naeste()
+    {
+        Tilstand = Tilstand switch
+        {
+            Tilstand.Planlagt => Tilstand.IGang,
+            Tilstand.IGang => Tilstand.Slut,
+            _ => throw new InvalidOperationException("Træningen er slut")
+        };
+    }
+}
+--- prep
+var _m = new Traening();
+var _a = _m.Tilstand;
+_m.Naeste();
+var _b = _m.Tilstand;
+_m.Naeste();
+var _c = _m.Tilstand;
+var _d = "ingen fejl";
+try { _m.Naeste(); } catch (InvalidOperationException) { _d = "afvist"; }
+--- test
+Starter som Planlagt :: _a :: Tilstand.Planlagt
+Efter ét skridt :: _b :: Tilstand.IGang
+Efter to skridt :: _c :: Tilstand.Slut
+Et tredje skridt afvises :: _d :: "afvist"
+--- need
+private\s+set|Tilstand\s+_\w+ :: Tilstanden må ikke kunne ændres udefra
+--- hint
+Egenskaben kan godt hedde det samme som typen: `public Tilstand Tilstand { get; private set; }`.
+`Naeste` skal vælge en ny tilstand ud fra den nuværende. Hvad kender du, der vælger én værdi ud fra en anden?
+En `if` med `else if` virker også. Husk at tage stilling til `Slut`.
+
 # LINQ og async
 
 ## cs-linq | LINQ: spørg en samling | 35
@@ -567,47 +828,47 @@ Læs `p => p.Alder < 30` som "giv mig en p, så siger jeg, om p er under 30".
 
 Lær dem godt. EF Core bruger **præcis de samme metoder** til at spørge en database.
 
-**Din opgave:** Skriv `Rigeste(List<Viking> alle, int antal)`, som returnerer **navnene** på de rigeste, den rigeste først. `Take(n)` tager de første n.
+**Din opgave:** Skriv `Top(List<Koerer> alle, int antal)`, som returnerer **navnene** på dem med flest point, den bedste først. `Take(n)` tager de første n.
 --- foer
-record Viking(string Navn, string Hjem, int Guld);
+record Koerer(string Navn, string Hold, int Point);
 --- start
-List<string> Rigeste(List<Viking> alle, int antal)
+List<string> Top(List<Koerer> alle, int antal)
 {
 
 }
 
-var folk = new List<Viking>
+var folk = new List<Koerer>
 {
-    new("Astrid", "Ribe", 120),
-    new("Leif", "Hedeby", 300),
-    new("Bo", "Ribe", 15),
-    new("Gudrun", "Hedeby", 210),
+    new("Astrid", "Ferrari", 120),
+    new("Leif", "McLaren", 300),
+    new("Bo", "Ferrari", 15),
+    new("Selma", "McLaren", 210),
 };
-Console.WriteLine(string.Join(", ", Rigeste(folk, 2)));
+Console.WriteLine(string.Join(", ", Top(folk, 2)));
 --- sol
-List<string> Rigeste(List<Viking> alle, int antal)
+List<string> Top(List<Koerer> alle, int antal)
 {
     return alle
-        .OrderByDescending(v => v.Guld)
+        .OrderByDescending(v => v.Point)
         .Take(antal)
         .Select(v => v.Navn)
         .ToList();
 }
 
-var folk = new List<Viking>
+var folk = new List<Koerer>
 {
-    new("Astrid", "Ribe", 120),
-    new("Leif", "Hedeby", 300),
-    new("Bo", "Ribe", 15),
-    new("Gudrun", "Hedeby", 210),
+    new("Astrid", "Ferrari", 120),
+    new("Leif", "McLaren", 300),
+    new("Bo", "Ferrari", 15),
+    new("Selma", "McLaren", 210),
 };
-Console.WriteLine(string.Join(", ", Rigeste(folk, 2)));
+Console.WriteLine(string.Join(", ", Top(folk, 2)));
 --- prep
-var _f = new List<Viking> { new("A", "x", 5), new("B", "x", 9), new("C", "x", 7) };
+var _f = new List<Koerer> { new("A", "x", 5), new("B", "x", 9), new("C", "x", 7) };
 --- test
-Rigeste(_f, 2) :: new[] { "B", "C" }
-Rigeste(_f, 10) :: new[] { "B", "C", "A" }
-Rigeste(new List<Viking>(), 3) :: new List<string>()
+Top(_f, 2) :: new[] { "B", "C" }
+Top(_f, 10) :: new[] { "B", "C", "A" }
+Top(new List<Koerer>(), 3) :: new List<string>()
 --- hint
 Der er tre trin: sortér, begræns, lav om til navne. Hvad går galt, hvis du tager navnene først?
 Får du `CS0266`? Resultatet er en `IEnumerable`, men metoden lover en `List`. Hvilken metode laver den ene til den anden?
@@ -616,59 +877,59 @@ Får du `CS0266`? Resultatet er en `IEnumerable`, men metoden lover en `List`. H
 `GroupBy` deler en samling i bunker. Hver bunke har en `Key` og er selv en samling:
 
 ```
-var byer = folk
-    .GroupBy(v => v.Hjem)
-    .Select(g => new { By = g.Key, Antal = g.Count() });
+var holdene = folk
+    .GroupBy(v => v.Hold)
+    .Select(g => new { Hold = g.Key, Antal = g.Count() });
 ```
 
 `new { ... }` uden et typenavn er en **anonym type**. Den er god til resultater, du kun skal bruge lige her.
 
 På en bunke kan du bruge `Count()`, `Sum(v => ...)`, `Average(v => ...)`, `Max(v => ...)` og `Any(v => ...)`.
 
-**Din opgave:** Skriv `Skat(List<Viking> alle)`, som returnerer en tekst pr. by på formen `Hedeby: 510`, sorteret efter samlet guld med den rigeste by først.
+**Din opgave:** Skriv `Holdstilling(List<Koerer> alle)`, som returnerer en tekst pr. hold på formen `McLaren: 510`, sorteret efter samlede point med det bedste hold først.
 --- foer
-record Viking(string Navn, string Hjem, int Guld);
+record Koerer(string Navn, string Hold, int Point);
 --- start
-List<string> Skat(List<Viking> alle)
+List<string> Holdstilling(List<Koerer> alle)
 {
 
 }
 
-var folk = new List<Viking>
+var folk = new List<Koerer>
 {
-    new("Astrid", "Ribe", 120),
-    new("Leif", "Hedeby", 300),
-    new("Bo", "Ribe", 15),
-    new("Gudrun", "Hedeby", 210),
+    new("Astrid", "Ferrari", 120),
+    new("Leif", "McLaren", 300),
+    new("Bo", "Ferrari", 15),
+    new("Selma", "McLaren", 210),
 };
-Skat(folk).ForEach(x => Console.WriteLine(x));
+Holdstilling(folk).ForEach(x => Console.WriteLine(x));
 --- sol
-List<string> Skat(List<Viking> alle)
+List<string> Holdstilling(List<Koerer> alle)
 {
     return alle
-        .GroupBy(v => v.Hjem)
-        .Select(g => new { By = g.Key, Sum = g.Sum(v => v.Guld) })
+        .GroupBy(v => v.Hold)
+        .Select(g => new { Hold = g.Key, Sum = g.Sum(v => v.Point) })
         .OrderByDescending(x => x.Sum)
-        .Select(x => $"{x.By}: {x.Sum}")
+        .Select(x => $"{x.Hold}: {x.Sum}")
         .ToList();
 }
 
-var folk = new List<Viking>
+var folk = new List<Koerer>
 {
-    new("Astrid", "Ribe", 120),
-    new("Leif", "Hedeby", 300),
-    new("Bo", "Ribe", 15),
-    new("Gudrun", "Hedeby", 210),
+    new("Astrid", "Ferrari", 120),
+    new("Leif", "McLaren", 300),
+    new("Bo", "Ferrari", 15),
+    new("Selma", "McLaren", 210),
 };
-Skat(folk).ForEach(x => Console.WriteLine(x));
+Holdstilling(folk).ForEach(x => Console.WriteLine(x));
 --- prep
-var _f = new List<Viking> { new("A", "Ribe", 5), new("B", "Lund", 9), new("C", "Ribe", 7) };
+var _f = new List<Koerer> { new("A", "Ferrari", 5), new("B", "Alpine", 9), new("C", "Ferrari", 7) };
 --- test
-Skat(_f) :: new[] { "Ribe: 12", "Lund: 9" }
-Skat(new List<Viking>()) :: new List<string>()
+Holdstilling(_f) :: new[] { "Ferrari: 12", "Alpine: 9" }
+Holdstilling(new List<Koerer>()) :: new List<string>()
 --- hint
-Hvad vil du have én af i resultatet: én pr. viking eller én pr. by? Det bestemmer, hvad du grupperer efter.
-Lav først en anonym type med by og sum. Så er det let at sortere, før du laver teksten til sidst.
+Hvad vil du have én af i resultatet: én pr. kører eller én pr. hold? Det bestemmer, hvad du grupperer efter.
+Lav først en anonym type med hold og sum. Så er det let at sortere, før du laver teksten til sidst.
 
 ## cs-async | async og await | 40
 At vente på en database eller et netværk tager lang tid for en computer. Med `await` kan tråden lave noget andet imens:
@@ -680,7 +941,7 @@ async Task<int> HentPrisAsync(string vare)
     return 90;
 }
 
-int pris = await HentPrisAsync("rav");
+int pris = await HentPrisAsync("benzin");
 ```
 
 - `Task<int>` er et **løfte** om en `int` senere.
@@ -694,7 +955,7 @@ Glemmer du `await`, står du med løftet i stedet for værdien. Compileren siger
 --- foer
 static class Marked
 {
-    static Dictionary<string, int> priser = new() { ["rav"] = 90, ["sild"] = 5, ["salt"] = 20 };
+    static Dictionary<string, int> priser = new() { ["benzin"] = 90, ["dæk"] = 5, ["olie"] = 20 };
 
     public static async Task<int> HentPrisAsync(string vare)
     {
@@ -708,7 +969,7 @@ async Task<int> SamletAsync(List<string> varer)
 
 }
 
-Console.WriteLine(await SamletAsync(new List<string> { "rav", "sild" }));
+Console.WriteLine(await SamletAsync(new List<string> { "benzin", "dæk" }));
 --- sol
 async Task<int> SamletAsync(List<string> varer)
 {
@@ -727,14 +988,449 @@ async Task<int> SamletAsync(List<string> varer)
     return sum;
 }
 
-Console.WriteLine(await SamletAsync(new List<string> { "rav", "sild" }));
+Console.WriteLine(await SamletAsync(new List<string> { "benzin", "dæk" }));
 --- test
-await SamletAsync(new List<string> { "rav", "sild" }) :: 95
-await SamletAsync(new List<string> { "guld", "salt" }) :: 20
+await SamletAsync(new List<string> { "benzin", "dæk" }) :: 95
+await SamletAsync(new List<string> { "gummi", "olie" }) :: 20
 await SamletAsync(new List<string>()) :: 0
 --- hint
-Skriv den først uden `try`, og få "rav" og "sild" til at virke.
+Skriv den først uden `try`, og få "benzin" og "dæk" til at virke.
 Hvor skal `try` stå, så én ukendt vare ikke stopper resten: uden om løkken eller inde i den?
+
+# Data fra nettet
+
+## cs-json | JSON til objekter | 35
+Programmer udveksler data som **JSON**, en tekst, der beskriver objekter og lister. `System.Text.Json` oversætter begge veje:
+
+```
+using System.Text.Json;
+
+var tekst = JsonSerializer.Serialize(new Vare("dæk", 30));
+// {"Navn":"dæk","Antal":30}
+
+var vare = JsonSerializer.Deserialize<Vare>(tekst);
+
+record Vare(string Navn, int Antal);
+```
+
+Typen i `<...>` fortæller, hvad teksten skal blive til. Felterne bliver parret på **navn**, og her er fælden: C# skriver `Navn`, men på nettet skriver man `navn`. Som standard er det to forskellige navne, og så får du bare tomme værdier uden nogen fejl. Giv reglerne for nettet med:
+
+```
+JsonSerializer.Deserialize<Vare>(tekst, JsonSerializerOptions.Web);
+```
+
+Er teksten ikke gyldig JSON, får du en `JsonException`.
+
+**Din opgave:** Skriv `Laes(string json)`, som laver teksten om til en `List<Vare>`. Er den ugyldig, returneres en tom liste. Deserialize kan give `null`, så brug `??` til det.
+--- start
+using System.Text.Json;
+
+List<Vare> Laes(string json)
+{
+    return JsonSerializer.Deserialize<List<Vare>>(json);
+}
+
+var varer = Laes("[{\"navn\":\"dæk\",\"antal\":30},{\"navn\":\"olie\",\"antal\":12}]");
+varer.ForEach(v => Console.WriteLine(v));
+
+record Vare(string Navn, int Antal);
+--- sol
+using System.Text.Json;
+
+List<Vare> Laes(string json)
+{
+    try
+    {
+        return JsonSerializer.Deserialize<List<Vare>>(json, JsonSerializerOptions.Web) ?? new List<Vare>();
+    }
+    catch (JsonException)
+    {
+        return new List<Vare>();
+    }
+}
+
+var varer = Laes("[{\"navn\":\"dæk\",\"antal\":30},{\"navn\":\"olie\",\"antal\":12}]");
+varer.ForEach(v => Console.WriteLine(v));
+
+record Vare(string Navn, int Antal);
+--- test
+Laes("[{\"navn\":\"dæk\",\"antal\":30}]")[0] :: new Vare("dæk", 30)
+Laes("[{\"navn\":\"a\",\"antal\":1},{\"navn\":\"b\",\"antal\":2}]").Count :: 2
+Laes("krrrzt").Count :: 0
+Laes("null").Count :: 0
+--- hint
+Kør startkoden. Varerne findes, men er tomme. Sammenlign navnene i teksten med navnene i din record.
+Når navnene passer, er der to tilfælde tilbage: teksten er ødelagt, eller resultatet er `null`. Kun det ene kaster en fejl.
+
+## cs-http | Hent data med HttpClient | 40
+`HttpClient` sender kald til et **API**, altså en server, der svarer med data i stedet for en hjemmeside:
+
+```
+using System.Net.Http.Json;
+
+var http = new HttpClient { BaseAddress = new Uri("https://api.kodegp.test") };
+
+var koerer = await http.GetFromJsonAsync<Koerer>("/koerere/1");
+```
+
+`GetFromJsonAsync` gør tre ting på én gang: sender kaldet, tjekker, at det gik godt, og laver JSON om til dit objekt. Den bruger selv reglerne for nettet, så `navn` passer til `Navn`.
+
+- Felter i svaret, som din type ikke har, bliver ignoreret. Tag kun dem med, du skal bruge.
+- Lav **én** `HttpClient`, og brug den igen. En ny for hvert kald kan få programmet til at løbe tør for forbindelser.
+
+Her på siden svarer en øvelsesserver inde i din browser. Koden er den samme mod et rigtigt API. Under resultatet kan du se de kald, din kode sendte.
+
+**Din opgave:** `/koerere?hold=Ferrari` giver en liste af kørere fra Ferrari. Skriv `NavneAsync(string hold)`, som returnerer **navnene** på kørerne derfra, sorteret alfabetisk.
+--- start
+using System.Net.Http.Json;
+
+var http = new HttpClient { BaseAddress = new Uri("https://api.kodegp.test") };
+
+async Task<List<string>> NavneAsync(string hold)
+{
+
+}
+
+Console.WriteLine(string.Join(", ", await NavneAsync("McLaren")));
+
+record Koerer(int Id, string Navn, string? Hold, int Point);
+--- sol
+using System.Net.Http.Json;
+
+var http = new HttpClient { BaseAddress = new Uri("https://api.kodegp.test") };
+
+async Task<List<string>> NavneAsync(string hold)
+{
+    var koerere = await http.GetFromJsonAsync<List<Koerer>>($"/koerere?hold={hold}");
+    return koerere!
+        .Select(p => p.Navn)
+        .OrderBy(n => n)
+        .ToList();
+}
+
+Console.WriteLine(string.Join(", ", await NavneAsync("McLaren")));
+
+record Koerer(int Id, string Navn, string? Hold, int Point);
+--- test
+await NavneAsync("Ferrari") :: new[] { "Astrid", "Bo" }
+await NavneAsync("McLaren") :: new[] { "Leif", "Noor", "Selma" }
+await NavneAsync("Lada") :: new List<string>()
+--- hint
+Svaret er en liste og ikke én kører. Hvad skal der så stå i `<...>`?
+Når du har listen, er resten LINQ, som du kender: hent navnene, sortér, saml.
+
+## cs-httpfejl | Når svaret er nej | 40
+`GetFromJsonAsync` kaster en `HttpRequestException`, når serveren svarer med en fejl. Nogle gange er "findes ikke" dog et helt normalt svar. Så er det bedre at se på svaret selv:
+
+```
+var svar = await http.GetAsync("/koerere/99");
+
+svar.StatusCode            // HttpStatusCode.NotFound
+svar.IsSuccessStatusCode   // false
+
+if (svar.StatusCode == HttpStatusCode.NotFound) return null;
+svar.EnsureSuccessStatusCode();   // kaster ved alle andre fejl
+var koerer = await svar.Content.ReadFromJsonAsync<Koerer>();
+```
+
+- `4xx` betyder, at **du** bad om noget forkert. Det hjælper ikke at prøve igen.
+- `5xx` betyder, at **serveren** har problemer. Her kan et nyt forsøg hjælpe.
+
+**Din opgave:** Skriv `HentAsync(string sti)`, som returnerer svaret som tekst:
+- Går det godt, returneres `await svar.Content.ReadAsStringAsync()`.
+- Ved `404` returneres `null` med det samme.
+- Ved andre fejl prøves igen, højst **3** forsøg i alt. Derefter returneres `null`.
+
+`/ustabil` virker i tredje forsøg, og `/nede` virker aldrig.
+--- start
+using System.Net;
+
+var http = new HttpClient { BaseAddress = new Uri("https://api.kodegp.test") };
+
+async Task<string?> HentAsync(string sti)
+{
+    var svar = await http.GetAsync(sti);
+    return await svar.Content.ReadAsStringAsync();
+}
+
+Console.WriteLine(await HentAsync("/ustabil"));
+--- sol
+using System.Net;
+
+var http = new HttpClient { BaseAddress = new Uri("https://api.kodegp.test") };
+
+async Task<string?> HentAsync(string sti)
+{
+    for (int i = 0; i < 3; i++)
+    {
+        var svar = await http.GetAsync(sti);
+        if (svar.IsSuccessStatusCode)
+        {
+            return await svar.Content.ReadAsStringAsync();
+        }
+        if (svar.StatusCode == HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+    }
+    return null;
+}
+
+Console.WriteLine(await HentAsync("/ustabil"));
+--- prep
+Api.Nulstil();
+var _a = await HentAsync("/ustabil");
+var _na = Api.Antal;
+Api.Nulstil();
+var _b = await HentAsync("/nede");
+var _nb = Api.Antal;
+Api.Nulstil();
+var _c = await HentAsync("/koerere/99");
+var _nc = Api.Antal;
+Api.Nulstil();
+var _d = await HentAsync("/koerere/1");
+var _nd = Api.Antal;
+--- test
+/ustabil lykkes til sidst :: _a :: "{\"status\":\"klar\"}"
+Det tog tre kald :: _na :: 3
+/nede giver null :: _b :: null
+Den stoppede efter tre :: _nb :: 3
+404 giver null :: _c :: null
+404 blev ikke prøvet igen :: _nc :: 1
+Et godt svar kræver ét kald :: _d.Contains("Astrid") && _nd == 1 :: true
+--- hint
+Få 404 og det gode svar på plads først med ét forsøg. Læg løkken udenom bagefter.
+En `for`-løkke kan tælle forsøgene, og `return` stopper den med det samme.
+Hvad skal metoden svare, når løkken er løbet ud?
+
+## cs-httpsend | Send data med POST | 40
+`PostAsJsonAsync` laver dit objekt om til JSON og sender det:
+
+```
+var svar = await http.PostAsJsonAsync("/koerere", new { Navn = "Eva", Hold = "Audi" });
+
+svar.StatusCode    // Created (201)
+var ny = await svar.Content.ReadFromJsonAsync<Koerer>();
+ny!.Id             // det id, serveren fandt på
+```
+
+Kræver API'et en nøgle, sender du den i en **header**, som så kommer med på alle kald:
+
+```
+http.DefaultRequestHeaders.Add("Authorization", "Bearer min-noegle");
+```
+
+Skriv aldrig en rigtig nøgle i koden. I .NET ligger den i konfigurationen, for eksempel med *user secrets*, mens du udvikler.
+
+Serveren tjekker det, du sender. Mangler navnet, svarer den `400` med JSON som `{"fejl":"Feltet navn mangler"}`.
+
+**Din opgave:** Skriv `OpretAsync(string navn, string hold)`, som opretter en kører og returnerer den nye `Koerer`. Ved `400` kastes en `ArgumentException` med serverens fejlbesked. Typen `Fejlsvar` er klar til at læse den.
+--- start
+using System.Net;
+using System.Net.Http.Json;
+
+var http = new HttpClient { BaseAddress = new Uri("https://api.kodegp.test") };
+
+async Task<Koerer> OpretAsync(string navn, string hold)
+{
+
+}
+
+Console.WriteLine(await OpretAsync("Eva", "Audi"));
+
+record Koerer(int Id, string Navn, string? Hold);
+record Fejlsvar(string Fejl);
+--- sol
+using System.Net;
+using System.Net.Http.Json;
+
+var http = new HttpClient { BaseAddress = new Uri("https://api.kodegp.test") };
+
+async Task<Koerer> OpretAsync(string navn, string hold)
+{
+    var svar = await http.PostAsJsonAsync("/koerere", new { Navn = navn, Hold = hold });
+    if (svar.StatusCode == HttpStatusCode.BadRequest)
+    {
+        var fejl = await svar.Content.ReadFromJsonAsync<Fejlsvar>();
+        throw new ArgumentException(fejl!.Fejl);
+    }
+    svar.EnsureSuccessStatusCode();
+    return (await svar.Content.ReadFromJsonAsync<Koerer>())!;
+}
+
+Console.WriteLine(await OpretAsync("Eva", "Audi"));
+
+record Koerer(int Id, string Navn, string? Hold);
+record Fejlsvar(string Fejl);
+--- prep
+Api.Nulstil();
+var _ny = await OpretAsync("Malik", "Ferrari");
+var _gemt = await http.GetFromJsonAsync<Koerer>("/koerere/8");
+var _fejl = "ingen fejl";
+try { await OpretAsync("", "Ferrari"); } catch (ArgumentException e) { _fejl = e.Message; }
+--- test
+Den nye kører får id 8 :: _ny :: new Koerer(8, "Malik", "Ferrari")
+Den er gemt på serveren :: _gemt.Navn :: "Malik"
+Et tomt navn afvises :: _fejl :: "Feltet navn mangler"
+--- hint
+Få det gode tilfælde til at virke først: send, og læs svaret som en `Koerer`.
+Også et fejlsvar har et indhold. Hvilken type skal det læses som?
+Tjek for `HttpStatusCode.BadRequest`, **før** du læser svaret som en kører.
+
+## cs-tavle | Hent VM-stillingen i Formel 1 | 45
+Jolpica er et **rigtigt** og åbent API med resultater fra Formel 1. Her på siden får du en gemt kopi af slutstillingen for 2026. I dit eget projekt svarer Jolpica selv, og koden er den samme.
+
+Svaret er pakket ind i flere lag:
+
+```
+{"MRData":{"StandingsTable":{"StandingsLists":[{"DriverStandings":[
+  {"position":"1","points":"442","Driver":{"familyName":"Antonelli"},"Constructors":[{"name":"Mercedes"}]}, ...
+]}]}}}
+```
+
+Du laver **én type pr. lag** og tager kun de felter med, du skal bruge. Typerne er givet under opgaven, så se på, hvordan de følger JSON-teksten.
+
+Kolonner får du med et komma i `{}`: `{navn,-12}` fylder op til 12 tegn **efter** teksten, og `{point,4}` fylder op til 4 tegn **foran**.
+
+**Din opgave:** Skriv `TavleAsync(int antal)`, som returnerer en linje for hver af de øverste kørere: placering (2 tegn), et mellemrum, efternavn (12 tegn, venstrestillet), hold (16 tegn, venstrestillet) og point (4 tegn). Har en kører kørt for flere hold, så brug det **sidste**.
+--- foer
+record Svar(MRData MRData);
+record MRData(Tabel StandingsTable);
+record Tabel(List<Runde> StandingsLists);
+record Runde(List<Plads> DriverStandings);
+record Plads(string Position, string Points, Person Driver, List<Hold> Constructors);
+record Person(string FamilyName);
+record Hold(string Name);
+--- start
+using System.Net.Http.Json;
+
+var http = new HttpClient { BaseAddress = new Uri("https://api.jolpi.ca") };
+
+async Task<List<string>> TavleAsync(int antal)
+{
+    var svar = await http.GetFromJsonAsync<Svar>("/ergast/f1/2026/driverstandings.json");
+
+}
+
+(await TavleAsync(10)).ForEach(x => Console.WriteLine(x));
+--- sol
+using System.Net.Http.Json;
+
+var http = new HttpClient { BaseAddress = new Uri("https://api.jolpi.ca") };
+
+async Task<List<string>> TavleAsync(int antal)
+{
+    var svar = await http.GetFromJsonAsync<Svar>("/ergast/f1/2026/driverstandings.json");
+    return svar!.MRData.StandingsTable.StandingsLists[0].DriverStandings
+        .Take(antal)
+        .Select(p => $"{p.Position,2} {p.Driver.FamilyName,-12}{p.Constructors.Last().Name,-16}{p.Points,4}")
+        .ToList();
+}
+
+(await TavleAsync(10)).ForEach(x => Console.WriteLine(x));
+--- test
+Verdensmesteren :: await TavleAsync(1) :: new[] { " 1 Antonelli   Mercedes         442" }
+Nummer ti :: (await TavleAsync(10))[9] :: "10 Gasly       Alpine F1 Team    54"
+Lawson skiftede hold :: (await TavleAsync(9))[8] :: " 9 Lawson      Red Bull          91"
+Antallet passer :: (await TavleAsync(5)).Count :: 5
+--- hint
+Gå ét punktum ned ad gangen: `svar!.MRData.StandingsTable` og så videre. Hvilket af lagene er en liste, hvor du skal vælge den første?
+Når du står med listen af pladser, er resten LINQ: tag de første, og lav hver plads om til en tekst.
+`Last()` giver det sidste hold i listen.
+
+## cs-apiboss | Mesterprøve: En API-klient | 70
+I rigtige projekter samler man alle kald til et API i **én klasse**. Resten af programmet kalder dens metoder og behøver ikke vide noget om adresser og JSON.
+
+`/sejre?side=1` svarer med en side ad gangen:
+
+```
+{"side":1,"sider":3,"data":[{"id":1,"koerer_id":1,"bane":"Monaco","praemie":90}, ...]}
+```
+
+Typerne `Side` og `Sejr` er givet. `koerer_id` er udeladt, fordi du ikke skal bruge det.
+
+**Din opgave:** Byg `SejrKlient`:
+- Konstruktøren får en `HttpClient` og gemmer den i et privat felt.
+- `AlleAsync()` henter **alle** sider og returnerer sejrene i én `List<Sejr>`. Du må ikke regne med, at der altid er 3 sider.
+- `BedsteBaneAsync()` returnerer navnet på den bane, der har givet størst **samlet** præmie.
+
+At få sin `HttpClient` udefra hedder *dependency injection*. I ASP.NET Core gør rammen det for dig.
+--- foer
+record Sejr(int Id, string Bane, int Praemie);
+record Side(int Sider, List<Sejr> Data);
+--- start
+using System.Net.Http.Json;
+
+var http = new HttpClient { BaseAddress = new Uri("https://api.kodegp.test") };
+var klient = new SejrKlient(http);
+
+Console.WriteLine((await klient.AlleAsync()).Count);
+Console.WriteLine(await klient.BedsteBaneAsync());
+
+class SejrKlient
+{
+
+}
+--- sol
+using System.Net.Http.Json;
+
+var http = new HttpClient { BaseAddress = new Uri("https://api.kodegp.test") };
+var klient = new SejrKlient(http);
+
+Console.WriteLine((await klient.AlleAsync()).Count);
+Console.WriteLine(await klient.BedsteBaneAsync());
+
+class SejrKlient
+{
+    private readonly HttpClient _http;
+
+    public SejrKlient(HttpClient http)
+    {
+        _http = http;
+    }
+
+    public async Task<List<Sejr>> AlleAsync()
+    {
+        var alle = new List<Sejr>();
+        int nr = 1;
+        int sider;
+        do
+        {
+            var side = await _http.GetFromJsonAsync<Side>($"/sejre?side={nr}");
+            alle.AddRange(side!.Data);
+            sider = side.Sider;
+            nr++;
+        } while (nr <= sider);
+        return alle;
+    }
+
+    public async Task<string> BedsteBaneAsync()
+    {
+        var alle = await AlleAsync();
+        return alle
+            .GroupBy(m => m.Bane)
+            .OrderByDescending(g => g.Sum(m => m.Praemie))
+            .First()
+            .Key;
+    }
+}
+--- prep
+Api.Nulstil();
+var _k = new SejrKlient(new HttpClient { BaseAddress = new Uri("https://api.kodegp.test") });
+var _alle = await _k.AlleAsync();
+var _n = Api.Antal;
+--- test
+Alle 8 sejre er med :: _alle.Count :: 8
+I rigtig rækkefølge :: _alle.Select(m => m.Id).ToList() :: new[] { 1, 2, 3, 4, 5, 6, 7, 8 }
+Ingen overflødige kald :: _n :: 3
+Suzuka har givet mest i alt :: await _k.BedsteBaneAsync() :: "Suzuka"
+--- hint
+Begynd med konstruktøren og en `AlleAsync`, der kun henter side 1.
+Du kender først antallet af sider, når det første svar er kommet. Hvilken løkke passer til det?
+`AddRange` lægger en hel liste i en anden.
+`BedsteBaneAsync` ligner lektionen "Gruppér og regn". Hvad skal du gruppere efter, og hvad skal bunkerne sorteres efter?
+
+# Saml det hele
 
 ## cs-boss | Mesterprøve: Handelsposten | 70
 Nu skal klasser, exceptions, dictionaries og LINQ arbejde sammen.
@@ -744,16 +1440,16 @@ Nu skal klasser, exceptions, dictionaries og LINQ arbejde sammen.
 - `Modtag(string vare, int antal)` lægger varer på lager. Er `antal` 0 eller negativt, kastes `ArgumentException`.
 - `Saelg(string vare, int antal)` trækker fra lageret. Er der ikke nok, eller er varen ukendt, kastes `InvalidOperationException`, og lageret er **uændret**.
 - `Antal(string vare)` returnerer beholdningen, 0 for en ukendt vare.
-- `Rapport()` returnerer en `List<string>` med linjer som `rav: 5`, sorteret efter navn. Udsolgte varer skal **ikke** med.
+- `Rapport()` returnerer en `List<string>` med linjer som `benzin: 5`, sorteret efter navn. Udsolgte varer skal **ikke** med.
 
 Lageret skal være privat, så ingen kan ændre det uden om dine metoder.
 
 En `Dictionary` kan også bruges med LINQ. Hvert element har `Key` og `Value`.
 --- start
 var post = new Handelspost();
-post.Modtag("sild", 10);
-post.Modtag("rav", 5);
-post.Saelg("sild", 4);
+post.Modtag("dæk", 10);
+post.Modtag("benzin", 5);
+post.Saelg("dæk", 4);
 post.Rapport().ForEach(x => Console.WriteLine(x));
 
 class Handelspost
@@ -762,9 +1458,9 @@ class Handelspost
 }
 --- sol
 var post = new Handelspost();
-post.Modtag("sild", 10);
-post.Modtag("rav", 5);
-post.Saelg("sild", 4);
+post.Modtag("dæk", 10);
+post.Modtag("benzin", 5);
+post.Saelg("dæk", 4);
 post.Rapport().ForEach(x => Console.WriteLine(x));
 
 class Handelspost
@@ -800,22 +1496,22 @@ class Handelspost
 --- prep
 string _Fang(Action a) { try { a(); return "ingen fejl"; } catch (ArgumentException) { return "argument"; } catch (InvalidOperationException) { return "ugyldig"; } }
 var _p = new Handelspost();
-_p.Modtag("sild", 10);
-_p.Modtag("sild", 5);
-_p.Modtag("rav", 3);
-_p.Modtag("salt", 2);
-_p.Saelg("salt", 2);
-var _f1 = _Fang(() => _p.Modtag("rav", 0));
-var _f2 = _Fang(() => _p.Saelg("rav", 99));
-var _f3 = _Fang(() => _p.Saelg("guld", 1));
+_p.Modtag("dæk", 10);
+_p.Modtag("dæk", 5);
+_p.Modtag("benzin", 3);
+_p.Modtag("olie", 2);
+_p.Saelg("olie", 2);
+var _f1 = _Fang(() => _p.Modtag("benzin", 0));
+var _f2 = _Fang(() => _p.Saelg("benzin", 99));
+var _f3 = _Fang(() => _p.Saelg("gummi", 1));
 --- test
-Modtag lægger sammen :: _p.Antal("sild") :: 15
-Ukendt vare giver 0 :: _p.Antal("guld") :: 0
+Modtag lægger sammen :: _p.Antal("dæk") :: 15
+Ukendt vare giver 0 :: _p.Antal("gummi") :: 0
 Modtag 0 afvises :: _f1 :: "argument"
 For stort salg afvises :: _f2 :: "ugyldig"
 Salg af ukendt vare afvises :: _f3 :: "ugyldig"
-Lageret er uændret bagefter :: _p.Antal("rav") :: 3
-_p.Rapport() :: new[] { "rav: 3", "sild: 15" }
+Lageret er uændret bagefter :: _p.Antal("benzin") :: 3
+_p.Rapport() :: new[] { "benzin: 3", "dæk: 15" }
 --- hint
 Begynd med `Antal`. De andre metoder kan bruge den, så ukendte varer kun bliver håndteret ét sted.
 I `Saelg`: tjek først, ændr bagefter. Så er lageret automatisk uændret, når noget går galt.

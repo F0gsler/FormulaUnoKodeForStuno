@@ -4,21 +4,21 @@
 En **database** gemmer data i *tabeller* med rækker og kolonner. **SQL** er sproget til at spørge. Du beskriver, **hvad** du vil have, og databasen finder selv ud af hvordan.
 
 ```
-SELECT navn, hjem FROM vikinger;
+SELECT navn, hold FROM koerere;
 ```
 
 - `SELECT` vælger kolonner. `*` betyder alle.
 - `FROM` vælger tabellen.
 
 I dette kursus har du to tabeller:
-- `vikinger` (id, navn, hjem, alder, guld)
-- `togter` (id, viking_id, maal, aar, bytte)
+- `koerere` (id, navn, hold, alder, point)
+- `sejre` (id, koerer_id, bane, aar, praemie)
 
-**Din opgave:** Hent `navn` og `guld` for alle vikinger. Kør gerne `SELECT * FROM vikinger;` først for at se dem.
+**Din opgave:** Hent `navn` og `point` for alle kørere. Kør gerne `SELECT * FROM koerere;` først for at se dem.
 --- start
-SELECT * FROM vikinger;
+SELECT * FROM koerere;
 --- sol
-SELECT navn, guld FROM vikinger;
+SELECT navn, point FROM koerere;
 --- hint
 Hvad skal stå i stedet for stjernen, hvis du kun vil have to bestemte kolonner?
 
@@ -26,8 +26,8 @@ Hvad skal stå i stedet for stjernen, hvis du kun vil have to bestemte kolonner?
 `WHERE` beholder kun de rækker, hvor betingelsen er sand:
 
 ```
-SELECT * FROM vikinger WHERE alder > 30;
-SELECT * FROM vikinger WHERE hjem = 'Ribe' AND guld < 100;
+SELECT * FROM koerere WHERE alder > 30;
+SELECT * FROM koerere WHERE hold = 'Ferrari' AND point < 100;
 ```
 
 To ting er anderledes end i Python:
@@ -36,11 +36,11 @@ To ting er anderledes end i Python:
 
 `LIKE 'A%'` finder tekst, der starter med A. `%` betyder "hvad som helst".
 
-**Din opgave:** Find `navn` og `alder` på vikinger fra Hedeby, der er **mindst** 30 år.
+**Din opgave:** Find `navn` og `alder` på kørere fra McLaren, der er **mindst** 30 år.
 --- start
-SELECT navn, alder FROM vikinger;
+SELECT navn, alder FROM koerere;
 --- sol
-SELECT navn, alder FROM vikinger WHERE hjem = 'Hedeby' AND alder >= 30;
+SELECT navn, alder FROM koerere WHERE hold = 'McLaren' AND alder >= 30;
 --- hint
 Der er to krav. Skriv det ene, kør, og tilføj så det andet med `AND`.
 "Mindst 30": skal en på præcis 30 med?
@@ -49,21 +49,21 @@ Der er to krav. Skriv det ene, kør, og tilføj så det andet med `AND`.
 Uden `ORDER BY` er rækkefølgen **ikke garanteret**, selv om den ofte ser pæn ud.
 
 ```
-SELECT navn FROM vikinger
+SELECT navn FROM koerere
 ORDER BY alder DESC
 LIMIT 2;
 ```
 
 `ASC` er stigende (standard), `DESC` er faldende. `LIMIT` tager kun de første. Delene skal stå i fast orden: `SELECT`, `FROM`, `WHERE`, `ORDER BY`, `LIMIT`.
 
-**Din opgave:** Find `navn` og `guld` på de **3 rigeste** vikinger, den rigeste først.
+**Din opgave:** Find `navn` og `point` på de **3 kørere med flest point**, den bedste først.
 --- start
-SELECT navn, guld FROM vikinger;
+SELECT navn, point FROM koerere;
 --- sol
-SELECT navn, guld FROM vikinger ORDER BY guld DESC LIMIT 3;
+SELECT navn, point FROM koerere ORDER BY point DESC LIMIT 3;
 --- ordered
 --- hint
-Rigest først betyder, at guld skal være faldende.
+Flest først betyder, at point skal være faldende.
 
 ## sq-null | Gåden om NULL | 15
 `NULL` betyder "**vi ved det ikke**". Det er ikke 0 og ikke en tom tekst.
@@ -72,11 +72,11 @@ Er noget ukendt lig med noget andet ukendt? Det ved vi heller ikke. Derfor giver
 
 Man skal i stedet spørge med `IS NULL` eller `IS NOT NULL`.
 
-Nogle vikinger har `NULL` som by. Hvad giver `SELECT * FROM vikinger WHERE hjem = NULL`?
+Nogle kørere har `NULL` som hold. Hvad giver `SELECT * FROM koerere WHERE hold = NULL`?
 --- quiz
-- Dem uden by :: Det ligner det rigtige, og derfor er det en klassisk fejl. Hvad giver `NULL = NULL`?
-* Ingen rækker :: Ja. Sammenligningen bliver aldrig sand. Brug `WHERE hjem IS NULL`.
-- Alle vikinger :: Så skulle betingelsen være sand for alle, også dem fra Ribe.
+- Dem uden hold :: Det ligner det rigtige, og derfor er det en klassisk fejl. Hvad giver `NULL = NULL`?
+* Ingen rækker :: Ja. Sammenligningen bliver aldrig sand. Brug `WHERE hold IS NULL`.
+- Alle kørere :: Så skulle betingelsen være sand for alle, også dem fra Ferrari.
 
 # Regn og saml
 
@@ -84,18 +84,18 @@ Nogle vikinger har `NULL` som by. Hvad giver `SELECT * FROM vikinger WHERE hjem 
 **Aggregeringer** samler mange rækker til én værdi:
 
 ```
-SELECT COUNT(*), AVG(alder) FROM vikinger;
+SELECT COUNT(*), AVG(alder) FROM koerere;
 ```
 
 `COUNT` tæller, `SUM` lægger sammen, `AVG` er gennemsnit, `MIN` og `MAX` er yderpunkterne.
 
 Med `AS` giver du kolonnen et navn, som man kan forstå: `COUNT(*) AS antal`.
 
-**Din opgave:** Find antallet af vikinger som `antal` og deres samlede guld som `skat` i én forespørgsel.
+**Din opgave:** Find antallet af kørere som `antal` og deres samlede point som `total` i én forespørgsel.
 --- start
-SELECT COUNT(*) FROM vikinger;
+SELECT COUNT(*) FROM koerere;
 --- sol
-SELECT COUNT(*) AS antal, SUM(guld) AS skat FROM vikinger;
+SELECT COUNT(*) AS antal, SUM(point) AS total FROM koerere;
 --- cols
 --- hint
 Du kan bede om flere aggregeringer i samme `SELECT` med komma imellem.
@@ -104,99 +104,99 @@ Du kan bede om flere aggregeringer i samme `SELECT` med komma imellem.
 `GROUP BY` deler rækkerne i bunker og regner på hver bunke:
 
 ```
-SELECT hjem, AVG(alder) FROM vikinger GROUP BY hjem;
+SELECT hold, AVG(alder) FROM koerere GROUP BY hold;
 ```
 
 `WHERE` filtrerer rækker, **før** de bliver grupperet. Vil du filtrere på selve grupperne, bruger du `HAVING`:
 
 ```
-... GROUP BY hjem HAVING AVG(alder) > 30
+... GROUP BY hold HAVING AVG(alder) > 30
 ```
 
-**Din opgave:** Vis `hjem` og antallet af vikinger som `antal` for de byer, der har **mindst 2**. Vikinger uden kendt by (`NULL`) skal ikke med.
+**Din opgave:** Vis `hold` og antallet af kørere som `antal` for de hold, der har **mindst 2**. Kørere uden hold (`NULL`) skal ikke med.
 --- start
-SELECT hjem, COUNT(*) AS antal
-FROM vikinger
-GROUP BY hjem;
+SELECT hold, COUNT(*) AS antal
+FROM koerere
+GROUP BY hold;
 --- sol
-SELECT hjem, COUNT(*) AS antal
-FROM vikinger
-WHERE hjem IS NOT NULL
-GROUP BY hjem
+SELECT hold, COUNT(*) AS antal
+FROM koerere
+WHERE hold IS NOT NULL
+GROUP BY hold
 HAVING COUNT(*) >= 2;
 --- cols
 --- hint
-Du har to filtre. Handler hvert af dem om en enkelt viking eller om en hel gruppe?
+Du har to filtre. Handler hvert af dem om en enkelt kører eller om en hel gruppe?
 `WHERE` står før `GROUP BY`, og `HAVING` står efter.
 
 # Forbind tabeller
 
 ## sq-join | JOIN: sæt tabeller sammen | 40
-Togterne gemmer ikke vikingens navn, kun `viking_id`. Så står navnet kun ét sted og skal kun rettes ét sted. Kolonnen kaldes en **fremmednøgle**, fordi den peger på `id` i en anden tabel.
+Sejrene gemmer ikke kørerens navn, kun `koerer_id`. Så står navnet kun ét sted og skal kun rettes ét sted. Kolonnen kaldes en **fremmednøgle**, fordi den peger på `id` i en anden tabel.
 
 `JOIN` sætter rækkerne sammen igen:
 
 ```
-SELECT v.navn, t.aar
-FROM togter t
-JOIN vikinger v ON t.viking_id = v.id;
+SELECT k.navn, s.aar
+FROM sejre s
+JOIN koerere k ON s.koerer_id = k.id;
 ```
 
-`t` og `v` er korte kælenavne. `ON` fortæller, **hvilke rækker der hører sammen**. Uden den bliver hver række parret med alle andre.
+`m` og `p` er korte kælenavne. `ON` fortæller, **hvilke rækker der hører sammen**. Uden den bliver hver række parret med alle andre.
 
-**Din opgave:** Vis vikingens `navn` og togtets `maal` og `bytte` for togter med mere end 50 i bytte.
+**Din opgave:** Vis kørerens `navn` og sejrens `bane` og `praemie` for sejre med mere end 50 i præmie.
 --- start
-SELECT * FROM togter;
+SELECT * FROM sejre;
 --- sol
-SELECT v.navn, t.maal, t.bytte
-FROM togter t
-JOIN vikinger v ON t.viking_id = v.id
-WHERE t.bytte > 50;
+SELECT k.navn, s.bane, s.praemie
+FROM sejre s
+JOIN koerere k ON s.koerer_id = k.id
+WHERE s.praemie > 50;
 --- hint
-Få først `JOIN` til at virke uden filter. Ser hvert togt ud til at have den rigtige viking?
+Få først `JOIN` til at virke uden filter. Ser hver sejr ud til at have den rigtige kører?
 `WHERE` skal stå efter hele `JOIN ... ON ...`.
 
 ## sq-left | LEFT JOIN: tag alle med | 40
-En almindelig `JOIN` smider rækker væk, der ikke har en makker. Vikinger, der aldrig har været på togt, forsvinder altså helt.
+En almindelig `JOIN` smider rækker væk, der ikke har en makker. Kørere, der aldrig har vundet, forsvinder altså helt.
 
 `LEFT JOIN` beholder **alle fra venstre tabel** og fylder ud med `NULL`, når der ikke er en makker:
 
 ```
-FROM vikinger v
-LEFT JOIN togter t ON t.viking_id = v.id
+FROM koerere k
+LEFT JOIN sejre s ON s.koerer_id = k.id
 ```
 
-`COUNT(*)` tæller rækker, også dem med `NULL`. `COUNT(t.id)` tæller kun, hvor `t.id` **ikke** er `NULL`. Det er vigtigt her.
+`COUNT(*)` tæller rækker, også dem med `NULL`. `COUNT(s.id)` tæller kun, hvor `s.id` **ikke** er `NULL`. Det er vigtigt her.
 
-**Din opgave:** Vis hver vikings `navn` og antal togter som `togter`, også dem med 0.
+**Din opgave:** Vis hver kørers `navn` og antal sejre som `sejre`, også dem med 0.
 --- start
-SELECT v.navn
-FROM vikinger v;
+SELECT k.navn
+FROM koerere k;
 --- sol
-SELECT v.navn, COUNT(t.id) AS togter
-FROM vikinger v
-LEFT JOIN togter t ON t.viking_id = v.id
-GROUP BY v.id;
+SELECT k.navn, COUNT(s.id) AS sejre
+FROM koerere k
+LEFT JOIN sejre s ON s.koerer_id = k.id
+GROUP BY k.id;
 --- cols
 --- hint
-Får alle mindst 1 togt? Så tæller du rækker i stedet for togter.
-Du skal have én række pr. viking. Hvilken del sørger for det?
+Får alle mindst 1 sejr? Så tæller du rækker i stedet for sejre.
+Du skal have én række pr. kører. Hvilken del sørger for det?
 
 # Ændr og design
 
 ## sq-insert | INSERT og UPDATE | 30
 ```
-INSERT INTO vikinger (navn, hjem, alder, guld)
-VALUES ('Eva', 'Ribe', 22, 10);
+INSERT INTO koerere (navn, hold, alder, point)
+VALUES ('Eva', 'Ferrari', 22, 10);
 
-UPDATE vikinger SET guld = guld + 5 WHERE navn = 'Eva';
+UPDATE koerere SET point = point + 5 WHERE navn = 'Eva';
 ```
 
 **Glem aldrig `WHERE` i `UPDATE` og `DELETE`.** Uden den ændrer du *alle* rækker. Et godt trick er at skrive den som `SELECT` først, så du ser, hvem der bliver ramt.
 
 **Din opgave:** Gør to ting:
-1. Tilføj vikingen `Toke` fra `Jelling`, 19 år, med 0 guld.
-2. Giv alle fra `Ribe` 10 guld mere.
+1. Tilføj køreren `Malik` fra `Audi`, 19 år, med 0 point.
+2. Giv alle fra `Ferrari` 10 point mere.
 
 Databasen bliver nulstillet, hver gang du kører, så du kan ikke ødelægge noget.
 --- start
@@ -204,22 +204,22 @@ Databasen bliver nulstillet, hver gang du kører, så du kan ikke ødelægge nog
 
 
 --- sol
-INSERT INTO vikinger (navn, hjem, alder, guld) VALUES ('Toke', 'Jelling', 19, 0);
-UPDATE vikinger SET guld = guld + 10 WHERE hjem = 'Ribe';
+INSERT INTO koerere (navn, hold, alder, point) VALUES ('Malik', 'Audi', 19, 0);
+UPDATE koerere SET point = point + 10 WHERE hold = 'Ferrari';
 --- check
-SELECT navn, hjem, alder, guld FROM vikinger ORDER BY id;
+SELECT navn, hold, alder, point FROM koerere ORDER BY id;
 --- hint
 Afslut hver kommando med semikolon.
-Fik alle mere guld? Hvad skulle have begrænset det?
+Fik alle flere point? Hvad skulle have begrænset det?
 
 ## sq-create | CREATE TABLE: design en tabel | 35
 Når du laver en tabel, beskriver du kolonner, typer og **regler**:
 
 ```
-CREATE TABLE heste (
+CREATE TABLE motorer (
   id INTEGER PRIMARY KEY,
   navn TEXT NOT NULL,
-  viking_id INTEGER REFERENCES vikinger(id)
+  koerer_id INTEGER REFERENCES koerere(id)
 );
 ```
 
@@ -229,51 +229,51 @@ CREATE TABLE heste (
 
 Regler i databasen gælder, uanset hvilket program der skriver til den.
 
-**Din opgave:** Lav tabellen `skibe` med
+**Din opgave:** Lav tabellen `biler` med
 - `id` som heltal og primærnøgle
 - `navn` som tekst, der **skal** udfyldes og være **unik**
-- `aarer` som heltal
+- `mekanikere` som heltal
 --- start
-CREATE TABLE skibe (
+CREATE TABLE biler (
 
 );
 --- sol
-CREATE TABLE skibe (
+CREATE TABLE biler (
   id INTEGER PRIMARY KEY,
   navn TEXT NOT NULL UNIQUE,
-  aarer INTEGER
+  mekanikere INTEGER
 );
 --- check
-SELECT name, upper(type) AS type, CASE WHEN pk THEN 1 ELSE "notnull" END AS skal_udfyldes, pk AS noegle FROM pragma_table_info('skibe') ORDER BY cid;
-SELECT "unique" AS unik FROM pragma_index_list('skibe');
+SELECT name, upper(type) AS type, CASE WHEN pk THEN 1 ELSE "notnull" END AS skal_udfyldes, pk AS noegle FROM pragma_table_info('biler') ORDER BY cid;
+SELECT "unique" AS unik FROM pragma_index_list('biler');
 --- hint
 En kolonne kan godt have flere regler. De skrives efter hinanden uden komma.
 Komma **mellem** kolonner, men ikke efter den sidste.
 
-## sq-boss | Mesterprøve: Togtets helte | 60
-Kongen vil vide, hvem der bringer mest hjem.
+## sq-boss | Mesterprøve: Mestrene | 60
+Motorsportsforbundet vil vide, hvem der vinder mest.
 
-**Din opgave:** Vis `navn`, antal togter som `antal` og samlet bytte som `total` for hver viking, som
+**Din opgave:** Vis `navn`, antal sejre som `antal` og samlet præmie som `total` for hver kører, som
 
-- har været på **mindst 2** togter
-- kun tæller togter **fra og med år 860**
+- har **mindst 2** sejre
+- kun tæller sejre **fra og med år 2022**
 - sorteres efter `total`, størst først
 
 Brug alt, du har lært. Byg den op i trin: først `JOIN`, så filtret på år, så grupper, så filtret på grupper og til sidst sorteringen. Kør efter hvert trin.
 --- start
 SELECT *
-FROM togter t
-JOIN vikinger v ON t.viking_id = v.id;
+FROM sejre s
+JOIN koerere k ON s.koerer_id = k.id;
 --- sol
-SELECT v.navn, COUNT(*) AS antal, SUM(t.bytte) AS total
-FROM togter t
-JOIN vikinger v ON t.viking_id = v.id
-WHERE t.aar >= 860
-GROUP BY v.id
+SELECT k.navn, COUNT(*) AS antal, SUM(s.praemie) AS total
+FROM sejre s
+JOIN koerere k ON s.koerer_id = k.id
+WHERE s.aar >= 2022
+GROUP BY k.id
 HAVING COUNT(*) >= 2
 ORDER BY total DESC;
 --- ordered
 --- cols
 --- hint
-Årstallet hører til det enkelte togt, men "mindst 2" hører til gruppen. Hvor skal de to filtre stå?
+Årstallet hører til den enkelte sejr, men "mindst 2" hører til gruppen. Hvor skal de to filtre stå?
 Rækkefølgen er `SELECT`, `FROM`, `JOIN`, `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`.

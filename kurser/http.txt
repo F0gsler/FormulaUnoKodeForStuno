@@ -63,9 +63,9 @@ Et interval kræver to spørgsmål med `&&` imellem.
 
 ## ht-url | Skil en URL ad | 30
 ```
-https://api.saga.dk/skibe?type=lang&max=10
-\___/   \_________/\____/ \______________/
-protokol   domæne    sti    query-parametre
+https://api.kodegp.test/biler?type=lang&max=10
+\___/   \_____________/\____/ \______________/
+protokol      domæne        sti    query-parametre
 ```
 
 Query-parametre starter efter `?`, adskilles af `&` og har formen `navn=værdi`. Specialtegn er **kodet**: et mellemrum bliver til `%20`. `decodeURIComponent` oversætter tilbage.
@@ -78,7 +78,7 @@ function query(url) {
 
 }
 
-console.log(query("https://saga.dk/skibe?type=lang&max=10"));
+console.log(query("https://kodegp.test/biler?type=lang&max=10"));
 --- sol
 function query(url) {
   const del = url.split("?")[1];
@@ -91,11 +91,11 @@ function query(url) {
   return svar;
 }
 
-console.log(query("https://saga.dk/skibe?type=lang&max=10"));
+console.log(query("https://kodegp.test/biler?type=lang&max=10"));
 --- test
-query("https://saga.dk/skibe?type=lang&max=10") :: { type: "lang", max: "10" }
-query("https://saga.dk/find?navn=Leif%20den%20R%C3%B8de") :: { navn: "Leif den Røde" }
-query("https://saga.dk/skibe") :: {}
+query("https://kodegp.test/biler?type=lang&max=10") :: { type: "lang", max: "10" }
+query("https://kodegp.test/find?navn=Leif%20fra%20Sk%C3%A5ne") :: { navn: "Leif fra Skåne" }
+query("https://kodegp.test/biler") :: {}
 --- forbid
 new URL|URLSearchParams :: Byg den selv uden URL og URLSearchParams
 --- hint
@@ -146,7 +146,7 @@ Fang den første med `try`/`catch`. Hvordan kan du give en reserveværdi for den
 Nu bygger du en lille API-klient. `falskFetch` opfører sig som den rigtige `fetch`:
 
 ```
-const svar = await falskFetch("/skibe/1");
+const svar = await falskFetch("/biler/1");
 svar.status        // 200
 svar.ok            // true ved 2xx
 await svar.json()  // body som objekt
@@ -154,8 +154,8 @@ await svar.json()  // body som objekt
 
 Den vigtigste overraskelse ved `fetch`: et svar med 404 eller 500 er **ikke** en fejl i koden. Det kaster ikke noget. Du skal selv tjekke `svar.ok`.
 
-**Din opgave:** Skriv `hentSkib(id)`:
-- Går det godt, så returnér skibets data.
+**Din opgave:** Skriv `hentBil(id)`:
+- Går det godt, så returnér bilens data.
 - Er status **5xx**, så prøv igen, højst **3 forsøg i alt**.
 - Er status 4xx, så giv op med det samme.
 - Lykkes det ikke, så returnér `null`.
@@ -164,52 +164,52 @@ let kald = 0;
 async function falskFetch(sti) {
   kald++;
   const lav = (status, data) => ({ status, ok: status < 300, json: async () => data });
-  if (sti === "/skibe/1") return lav(200, { navn: "Ormen" });
-  if (sti === "/skibe/2") return kald < 3 ? lav(503, {}) : lav(200, { navn: "Svanen" });
-  if (sti === "/skibe/3") return lav(500, {});
+  if (sti === "/biler/1") return lav(200, { navn: "Lynet" });
+  if (sti === "/biler/2") return kald < 3 ? lav(503, {}) : lav(200, { navn: "Pilen" });
+  if (sti === "/biler/3") return lav(500, {});
   return lav(404, {});
 }
 
-async function hentSkib(id) {
+async function hentBil(id) {
 
 }
 
-console.log(await hentSkib(1));
+console.log(await hentBil(1));
 --- sol
 let kald = 0;
 async function falskFetch(sti) {
   kald++;
   const lav = (status, data) => ({ status, ok: status < 300, json: async () => data });
-  if (sti === "/skibe/1") return lav(200, { navn: "Ormen" });
-  if (sti === "/skibe/2") return kald < 3 ? lav(503, {}) : lav(200, { navn: "Svanen" });
-  if (sti === "/skibe/3") return lav(500, {});
+  if (sti === "/biler/1") return lav(200, { navn: "Lynet" });
+  if (sti === "/biler/2") return kald < 3 ? lav(503, {}) : lav(200, { navn: "Pilen" });
+  if (sti === "/biler/3") return lav(500, {});
   return lav(404, {});
 }
 
-async function hentSkib(id) {
+async function hentBil(id) {
   for (let i = 0; i < 3; i++) {
-    const svar = await falskFetch(`/skibe/${id}`);
+    const svar = await falskFetch(`/biler/${id}`);
     if (svar.ok) return await svar.json();
     if (svar.status < 500) return null;
   }
   return null;
 }
 
-console.log(await hentSkib(1));
+console.log(await hentBil(1));
 --- prep
-kald = 0; const _1 = await hentSkib(1); const _k1 = kald;
-kald = 0; const _2 = await hentSkib(2); const _k2 = kald;
-kald = 0; const _3 = await hentSkib(3); const _k3 = kald;
-kald = 0; const _9 = await hentSkib(9); const _k9 = kald;
+kald = 0; const _1 = await hentBil(1); const _k1 = kald;
+kald = 0; const _2 = await hentBil(2); const _k2 = kald;
+kald = 0; const _3 = await hentBil(3); const _k3 = kald;
+kald = 0; const _9 = await hentBil(9); const _k9 = kald;
 --- test
-Skib 1 findes :: _1 :: { navn: "Ormen" }
+Bil 1 findes :: _1 :: { navn: "Lynet" }
 Kun ét kald ved succes :: _k1 :: 1
-Skib 2 lykkes i tredje forsøg :: _2 :: { navn: "Svanen" }
-Skib 3 giver null :: _3 :: null
+Bil 2 lykkes i tredje forsøg :: _2 :: { navn: "Pilen" }
+Bil 3 giver null :: _3 :: null
 Stoppede efter 3 forsøg :: _k3 :: 3
-Skib 9 findes ikke :: _9 :: null
+Bil 9 findes ikke :: _9 :: null
 Prøvede ikke igen ved 404 :: _k9 :: 1
 --- hint
-Skriv først en version, der kun prøver én gang og klarer skib 1 og 9.
+Skriv først en version, der kun prøver én gang og klarer bil 1 og 9.
 En `for`-løkke kan styre antallet af forsøg. `return` inde i løkken stopper den helt.
 Hvad skal der ske, når løkken er løbet ud uden held?

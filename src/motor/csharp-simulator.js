@@ -1,6 +1,6 @@
 // En simulator til et udsnit af C# og EF Core, skrevet til undervisning. Den er IKKE .NET:
 // koden bliver læst og fortolket i JavaScript, og databasen findes kun i hukommelsen.
-// csKoer({ kode, foer, prep, test }) -> { ud, fejl, sql, test }
+// CS.koerProgram({ kode, foer, prep, test }, ud) -> { fejl, sql, kald, test }. HttpClient bruger lavApi() fra api-server.js.
 const CS = (() => {
 class CompFejl extends Error { constructor(kode, tekst, l) { super(`error ${kode}: ${tekst}`); this.l = l; this.comp = 1; } }
 class Kast extends Error { constructor(o, l) { super(); this.o = o; this.l = l; } }
@@ -9,6 +9,8 @@ let nu = 0; // linjen, der bliver kørt lige nu
 
 // ===== Tokens =====
 const OPS = ['??=', '=>', '==', '!=', '<=', '>=', '&&', '||', '??', '?.', '++', '--', '+=', '-=', '*=', '/=', '%=', '..'];
+// {navn,-12} i en interpoleret tekst: bredden står efter et komma.
+const medBredde = (s, l) => { const m = /,\s*(-?\d+)\s*$/.exec(s); return { tok: tokens(m ? s.slice(0, m.index) : s, l), bredde: m ? +m[1] : 0 }; };
 function tokens(s, l = 1) {
   const r = []; let i = 0;
   const T = (k, v, x) => r.push({ k, v, l, ...x });
@@ -31,7 +33,7 @@ function tokens(s, l = 1) {
           for (; j < s.length; j++) { const x = s[j]; if (x === '\n') komp('CS1010', 'Newline in constant', start); if (x === '"') q = !q; if (q) continue; if ('([{'.includes(x)) d++; else if (x === '}' && !d) break; else if (')]}'.includes(x)) d--; else if (x === ':' && !d && kolon < 0) kolon = j; }
           if (j >= s.length) komp('CS1513', '} expected', start);
           const slut = kolon < 0 ? j : kolon;
-          dele.push(t, { tok: tokens(s.slice(i + 1, slut), l), fmt: kolon < 0 ? '' : s.slice(kolon + 1, j) }); t = ''; i = j + 1; continue;
+          dele.push(t, { ...medBredde(s.slice(i + 1, slut), l), fmt: kolon < 0 ? '' : s.slice(kolon + 1, j) }); t = ''; i = j + 1; continue;
         }
         if (s[i] === '\n') l++; t += s[i++];
       }
@@ -227,7 +229,7 @@ class Parser {
     const t = this.c, l = t.l, K = (v) => { this.i++; return this.N('konst', { v }, l); };
     if (t.k === 'num') return K(t.suf === 'm' ? new D(+t.v, 'decimal', (t.dec || '.').length - 1) : t.dec || t.suf === 'd' || t.suf === 'f' ? new D(+t.v, 'double') : +t.v);
     if (t.k === 'str') return K(t.v); if (t.k === 'chr') return K(new Ch(t.v));
-    if (t.k === 'inter') { this.i++; return this.N('inter', { d: t.v.map(x => { if (typeof x === 'string') return x; const p = new Parser(x.tok), v = p.udtryk(); if (p.c.k !== 'slut') komp('CS1003', "Syntax error, '}' expected", l); return { v, fmt: x.fmt }; }) }, l); }
+    if (t.k === 'inter') { this.i++; return this.N('inter', { d: t.v.map(x => { if (typeof x === 'string') return x; const p = new Parser(x.tok), v = p.udtryk(); if (p.c.k !== 'slut') komp('CS1003', "Syntax error, '}' expected", l); return { v, fmt: x.fmt, bredde: x.bredde }; }) }, l); }
     if (this.tag('(')) { const v = this.udtryk(); if (this.se(',')) { const e = [v]; while (this.tag(',')) e.push(this.udtryk()); this.krav(')'); return this.N('tuple', { e }, l); } this.krav(')'); return this.N('par', { v }, l); }
     if (this.tag('[')) { const e = []; while (!this.se(']')) { e.push(this.tag('..') ? { k: 'spred', v: this.udtryk() } : this.udtryk()); if (!this.tag(',')) break; } this.krav(']'); return this.N('liste', { e }, l); }
     if (t.k === 'id') {
@@ -305,7 +307,7 @@ const fmt = (v, f) => {
   return String(v);
 };
 const sysNavn = n => ({ int: 'System.Int32', string: 'System.String', double: 'System.Double', decimal: 'System.Decimal', bool: 'System.Boolean' })[n] || n;
-const tnavn = (v, sys) => { const n = v === null ? '<null>' : typeof v === 'number' ? 'int' : typeof v === 'string' ? 'string' : typeof v === 'boolean' ? 'bool' : v instanceof D ? v.k : v instanceof Ch ? 'char' : v instanceof Obj ? (v.c.anon ? '<anonymous type>' : v.c.navn) : v instanceof En ? v.c.navn : v instanceof Task ? (v.v === undefined ? 'Task' : `Task<${tnavn(v.v)}>`) : v instanceof L ? (v.slags === 'array' ? `${v.t ? tstr(v.t) : v.a.length ? tnavn(v.a[0]) : 'object'}[]` : `${v.slags === 'list' ? 'List' : 'IEnumerable'}<${v.t ? tstr(v.t) : v.a.length ? tnavn(v.a[0]) : 'T'}>`) : v instanceof Dict ? `Dictionary<${tstr(v.kt)}, ${tstr(v.vt)}>` : v instanceof Q ? `${v instanceof DbSet ? 'DbSet' : 'IQueryable'}<${v.ent.navn}>` : typeof v === 'function' ? 'method group' : v instanceof KlasseRef ? v.c.navn : v === undefined ? 'void' : v.ty || 'object'; return sys ? sysNavn(n) : n; };
+const tnavn = (v, sys) => { const n = v?.tn ? v.tn : v === null ? '<null>' : typeof v === 'number' ? 'int' : typeof v === 'string' ? 'string' : typeof v === 'boolean' ? 'bool' : v instanceof D ? v.k : v instanceof Ch ? 'char' : v instanceof Obj ? (v.c.anon ? '<anonymous type>' : v.c.navn) : v instanceof En ? v.c.navn : v instanceof Task ? (v.v === undefined ? 'Task' : `Task<${tnavn(v.v)}>`) : v instanceof L ? (v.slags === 'array' ? `${v.t ? tstr(v.t) : v.a.length ? tnavn(v.a[0]) : 'object'}[]` : `${v.slags === 'list' ? 'List' : 'IEnumerable'}<${v.t ? tstr(v.t) : v.a.length ? tnavn(v.a[0]) : 'T'}>`) : v instanceof Dict ? `Dictionary<${tstr(v.kt)}, ${tstr(v.vt)}>` : v instanceof Q ? `${v instanceof DbSet ? 'DbSet' : 'IQueryable'}<${v.ent.navn}>` : typeof v === 'function' ? 'method group' : v instanceof KlasseRef ? v.c.navn : v === undefined ? 'void' : v.ty || 'object'; return sys ? sysNavn(n) : n; };
 const tstr = t => !t ? 'object' : t.n === 'array' ? tstr(t.a[0]) + '[]' : t.n + (t.a?.length ? `<${t.a.map(tstr).join(', ')}>` : '') + (t.nul ? '?' : '');
 const HELTAL = { int: 1, long: 1, short: 1, byte: 1 };
 const standard = t => { if (!t || t.nul) return null; if (HELTAL[t.n]) return 0; if (t.n === 'double' || t.n === 'float') return new D(0, 'double'); if (t.n === 'decimal') return new D(0, 'decimal', 0); if (t.n === 'bool') return false; if (t.n === 'char') return new Ch('\0'); const c = kl[t.n]; if (c && c.slags === 'enum') return c.v[0]; return null; };
@@ -332,11 +334,11 @@ function tving(v, t, l) { // implicit konvertering til en erklæret type
 // ===== Klasser =====
 let kl, ud, sqlLog, lagre, kaldDybde;
 const erA = (c, n) => { for (; c; c = c.far) if (c.navn === n || c.ifc?.includes(n)) return true; return false; };
-const EXC = { Exception: null, SystemException: 'Exception', InvalidOperationException: 'Exception', NotSupportedException: 'Exception', NotImplementedException: 'Exception', ObjectDisposedException: 'InvalidOperationException', ArgumentException: 'Exception', ArgumentNullException: 'ArgumentException', ArgumentOutOfRangeException: 'ArgumentException', FormatException: 'Exception', DivideByZeroException: 'Exception', NullReferenceException: 'Exception', IndexOutOfRangeException: 'Exception', KeyNotFoundException: 'Exception', InvalidCastException: 'Exception', DbUpdateException: 'Exception', DbUpdateConcurrencyException: 'DbUpdateException', SqliteException: 'Exception' };
-const exNavn = c => ({ KeyNotFoundException: 'System.Collections.Generic.KeyNotFoundException', DbUpdateException: 'Microsoft.EntityFrameworkCore.DbUpdateException', DbUpdateConcurrencyException: 'Microsoft.EntityFrameworkCore.DbUpdateConcurrencyException', SqliteException: 'Microsoft.Data.Sqlite.SqliteException' })[c.navn] || (c.navn in EXC ? 'System.' : '') + c.navn;
+const EXC = { Exception: null, SystemException: 'Exception', InvalidOperationException: 'Exception', NotSupportedException: 'Exception', NotImplementedException: 'Exception', ObjectDisposedException: 'InvalidOperationException', ArgumentException: 'Exception', ArgumentNullException: 'ArgumentException', ArgumentOutOfRangeException: 'ArgumentException', FormatException: 'Exception', DivideByZeroException: 'Exception', NullReferenceException: 'Exception', IndexOutOfRangeException: 'Exception', KeyNotFoundException: 'Exception', InvalidCastException: 'Exception', DbUpdateException: 'Exception', DbUpdateConcurrencyException: 'DbUpdateException', SqliteException: 'Exception', JsonException: 'Exception', HttpRequestException: 'Exception', TaskCanceledException: 'Exception' };
+const exNavn = c => ({ KeyNotFoundException: 'System.Collections.Generic.KeyNotFoundException', DbUpdateException: 'Microsoft.EntityFrameworkCore.DbUpdateException', DbUpdateConcurrencyException: 'Microsoft.EntityFrameworkCore.DbUpdateConcurrencyException', SqliteException: 'Microsoft.Data.Sqlite.SqliteException', JsonException: 'System.Text.Json.JsonException', HttpRequestException: 'System.Net.Http.HttpRequestException', TaskCanceledException: 'System.Threading.Tasks.TaskCanceledException' })[c.navn] || (c.navn in EXC ? 'System.' : '') + c.navn;
 const kast = (n, tekst, inner) => { const o = new Obj(kl[n]); o.f.Message = tekst; o.f.InnerException = inner || null; throw new Kast(o, nu); };
 const nyKl = (navn, slags = 'class') => ({ navn, slags, far: null, ifc: [], medl: {}, felter: [], ctor: [], stat: {}, m: new Set(['public']) });
-const grundKl = () => { kl = {}; for (const n in EXC) { kl[n] = nyKl(n); kl[n].medl.Message = { k: 'felt', n: 'Message', m: new Set(['public']), t: { n: 'string', a: [] } }; kl[n].medl.InnerException = { k: 'felt', n: 'InnerException', m: new Set(['public']), t: { n: 'Exception', nul: 1, a: [] } }; } for (const n in EXC) if (EXC[n]) kl[n].far = kl[EXC[n]]; kl.DbContext = nyKl('DbContext'); };
+const grundKl = () => { kl = {}; for (const n in EXC) { kl[n] = nyKl(n); kl[n].medl.Message = { k: 'felt', n: 'Message', m: new Set(['public']), t: { n: 'string', a: [] } }; kl[n].medl.InnerException = { k: 'felt', n: 'InnerException', m: new Set(['public']), t: { n: 'Exception', nul: 1, a: [] } }; } for (const n in EXC) if (EXC[n]) kl[n].far = kl[EXC[n]]; kl.HttpRequestException.medl.StatusCode = { k: 'felt', n: 'StatusCode', m: new Set(['public']), t: { n: 'HttpStatusCode', nul: 1, a: [] } }; kl.DbContext = nyKl('DbContext'); const h = kl.HttpStatusCode = nyKl('HttpStatusCode', 'enum'); h.v = Object.entries(HTTPKODER).map(([v, n]) => new En(h, n, +v)); };
 function erklaer(typer, glob) {
   const flad = []; const saml = d => { flad.push(d); d.med.forEach(x => x.k === 'type' && saml(x.d)); }; typer.forEach(saml);
   for (const d of flad) { if (kl[d.navn]) komp('CS0101', `The namespace '<global namespace>' already contains a definition for '${d.navn}'`, d.l); const c = kl[d.navn] = nyKl(d.navn, d.slags); c.d = d; c.m = d.m; c.tp = d.tp; c.glob = glob; }
@@ -362,7 +364,7 @@ function erklaer(typer, glob) {
     if (d.slags !== 'enum') for (const f of c.felter) if (f.m.has('static') || f.m.has('const')) c.stat[f.n] = f.init ? tving(ev(f.init, scope(glob, { c }), f.t), f.t, f.l) : standard(f.t);
   }
 }
-const KENDTE = new Set('var dynamic List Dictionary HashSet IEnumerable ICollection IList IReadOnlyList IReadOnlyCollection IQueryable Task ValueTask Func Action Predicate DbSet DbContextOptions DbContextOptionsBuilder ModelBuilder DateTime Guid array tuple IDisposable'.split(' '));
+const KENDTE = new Set('var dynamic List Dictionary HashSet IEnumerable ICollection IList IReadOnlyList IReadOnlyCollection IQueryable Task ValueTask Func Action Predicate DbSet DbContextOptions DbContextOptionsBuilder ModelBuilder DateTime Guid array tuple IDisposable HttpClient HttpResponseMessage HttpContent Uri TimeSpan JsonSerializerOptions'.split(' '));
 function tjekType(t, c, tp, l) { if (!t) return; if (!INDB[t.n] && !KENDTE.has(t.n) && !kl[t.n] && !c?.tp?.includes(t.n) && !tp?.includes(t.n)) komp('CS0246', `The type or namespace name '${t.n}' could not be found (are you missing a using directive or an assembly reference?)`, l); t.a?.forEach(x => tjekType(x, c, tp, l)); }
 const findMedl = (c, n) => { for (; c; c = c.far) if (Object.hasOwn(c.medl, n)) return c.medl[n]; return null; };
 const findM = (c, n, antal) => { let ifc = []; for (; c; c = c.far) { const m = Object.hasOwn(c.medl, n) && c.medl[n]; if (m && m.k === 'metoder') { const r = antal === undefined ? m.a[0] : m.a.find(x => x.b && antal <= x.p.length && antal >= x.p.filter(p => !p.std).length); if (r) return r; } ifc.push(...(c.ifcK || [])); } for (const i of ifc) { const r = findM(i, n, antal); if (r?.b) return r; } return null; };
@@ -401,6 +403,7 @@ function nyt(t, args, init, s, l) {
   if (n === 'List' || n === 'HashSet') { const r = new L([], n === 'List' ? 'list' : 'set', t.a[0]); if (args[0] !== undefined && typeof args[0] !== 'number') r.a = [...arr(args[0])]; for (const x of init || []) kald(r, 'Add', [tving(ev(x.v, s, t.a[0]), t.a[0], l)], s); return r; }
   if (n === 'Dictionary') { const r = new Dict(t.a[0], t.a[1]); for (const x of init || []) { if (!x.kn) komp('CS7036', "There is no argument given that corresponds to the required parameter 'value' of 'Dictionary.Add'", l); r.m.set(nogle(tving(ev(x.kn, s), t.a[0], l)), [ev(x.kn, s), tving(ev(x.v, s, t.a[1]), t.a[1], l)]); } return r; }
   if (n === 'DbContextOptionsBuilder') return new Bygger();
+  if (HTTPTYPER[n]) { const o = HTTPTYPER[n](...args); for (const x of init || []) o.saet(x.n, ev(x.v, s, x.n === 'BaseAddress' ? { n: 'Uri', a: [] } : null)); return o; }
   const c = kl[n]; if (!c) komp('CS0246', `The type or namespace name '${n}' could not be found (are you missing a using directive or an assembly reference?)`, l);
   if (c.m.has('abstract') || c.slags === 'interface') komp('CS0144', `Cannot create an instance of the abstract type or interface '${n}'`, l);
   const o = new Obj(c); o.prim = {};
@@ -500,7 +503,7 @@ function ev(x, s, maal) {
   switch (x.k) {
     case 'konst': return x.v;
     case 'par': return ev(x.v, s, maal);
-    case 'inter': return x.d.map(d => typeof d === 'string' ? d : fmt(ev(d.v, s), d.fmt)).join('');
+    case 'inter': return x.d.map(d => { if (typeof d === 'string') return d; const t = fmt(ev(d.v, s), d.fmt), b = d.bredde; return b > 0 ? t.padStart(b) : b ? t.padEnd(-b) : t; }).join('');
     case 'id': {
       const v = findVar(s, x.n);
       if (v) { if (v.m) return lavFunk(v, x.n, x.ta); if (v.v === USAT) komp('CS0165', `Use of unassigned local variable '${x.n}'`, x.l); return v.v; }
@@ -511,7 +514,7 @@ function ev(x, s, maal) {
     }
     case 'this': return s.ths || komp('CS0026', "Keyword 'this' is not valid in a static property, static method, or static field initializer", x.l);
     case 'def': return standard(x.t || maal);
-    case 'med': { if (x.a.k === 'base') return hentBase(s, x.n); const o = ev(x.a, s); nu = x.l; return o instanceof KlasseRef ? hentS(o.c, x.n, s, x.l) : hentM(o, x.n, s, x.l); }
+    case 'med': { if (x.a.k === 'base') return hentBase(s, x.n); const o = typeNavn(x.a, x.n, s) || ev(x.a, s); nu = x.l; return o instanceof KlasseRef ? hentS(o.c, x.n, s, x.l) : hentM(o, x.n, s, x.l); }
     case 'maaske': { const o = ev(x.a, s); if (o === null) return null; x.p.v = o; return ev(x.i, scope(s, { ph: o })); }
     case 'pladsholder': for (let q = s; q; q = q.far) if ('ph' in q) return q.ph; return x.v;
     case 'idx': { const o = ev(x.a, s); nu = x.l; if (o === null) kast('NullReferenceException', 'Object reference not set to an instance of an object.'); return idx(o, x.i.k === 'fra' ? (o.a || o).length - ev(x.i.v, s) : ev(x.i, s), undefined, x.l); }
@@ -547,6 +550,8 @@ function ev(x, s, maal) {
   if (x.k === 'base') komp('CS0175', "Use of keyword 'base' is not valid in this context", x.l);
   throw new Error('Simulatoren kender ikke udtrykket: ' + x.k);
 }
+// Hedder en egenskab det samme som sin type (public Tilstand Tilstand), betyder Tilstand.Landet stadig typen.
+const typeNavn = (a, n, s) => { const c = a.k === 'id' && s.c && kl[a.n]; return c?.slags === 'enum' && findMedl(s.c, a.n)?.t?.n === a.n && !findLokal(s, a.n) && c.v.some(e => e.n === n) ? new KlasseRef(c) : null; };
 const maalType = (a, s) => { if (a.k === 'id') { const v = findVar(s, a.n); if (v) return v.t; return s.c && findMedl(s.c, a.n)?.t; } if (a.k === 'med' && a.a.k !== 'base') { const o = ev(a.a, s); return o instanceof Obj ? findMedl(o.c, a.n)?.t : null; } return null; };
 function tildel(a, v, s, l) {
   if (a.k === 'id') { const w = findVar(s, a.n); if (w) { if (w.m) komp('CS1656', `Cannot assign to '${a.n}' because it is a 'method group'`, l); return w.v = typeof v === 'function' ? v : tving(v, w.t, l); } if (s.c) { const m = findMedl(s.c, a.n); if (m) { if (m.m?.has('static')) { let c = s.c; while (!Object.hasOwn(c.medl, a.n)) c = c.far; return c.stat[a.n] = tving(v, m.t, l); } if (!s.ths) komp('CS0120', `An object reference is required for the non-static field, method, or property '${s.c.navn}.${a.n}'`, l); return saet(s.ths, a.n, v, s, l); } } komp('CS0103', `The name '${a.n}' does not exist in the current context`, l); }
@@ -637,6 +642,10 @@ let STAT; const lavStat = () => {
     ArgumentNullException: null,
     DeleteBehavior: S('DeleteBehavior', { Cascade: 'Cascade', Restrict: 'Restrict', SetNull: 'SetNull', NoAction: 'NoAction' }),
     EntityState: S('EntityState', { Added: 'Added', Modified: 'Modified', Deleted: 'Deleted', Unchanged: 'Unchanged', Detached: 'Detached' }),
+    JsonSerializer: S('JsonSerializer', { Serialize: B((v, o) => tilJson(v, regler(o))), Deserialize: medType('JsonSerializer.Deserialize<T>(string)', (t, s, o) => jsonTekst(s, t, regler(o))) }),
+    JsonSerializerOptions: S('JsonSerializerOptions', { Web: { tn: 'JsonSerializerOptions', regler: WEB, api: {} } }), JsonNamingPolicy: S('JsonNamingPolicy', { CamelCase: 'CamelCase' }),
+    TimeSpan: S('TimeSpan', { FromSeconds: B(n => ({ tn: 'TimeSpan', sek: tal(n), api: {} })), FromMilliseconds: B(n => ({ tn: 'TimeSpan', sek: tal(n) / 1000, api: {} })) }), Uri: S('Uri', { EscapeDataString: B(t => encodeURIComponent(t)) }),
+    Api: S('Api', { get Antal() { return api.log.length; }, Nulstil: B(() => { api.nulstil(); }) }),
     Sql: S('Sql', { get Antal() { return sqlLog.length; }, Nulstil: B(() => { sqlLog.nul = sqlLog.length; }), get Siden() { return sqlLog.length - (sqlLog.nul || 0); }, get Seneste() { return sqlLog[sqlLog.length - 1] || ''; }, get Tekst() { return sqlLog.slice(sqlLog.nul || 0).join('\n'); } }),
   };
 };
@@ -694,6 +703,74 @@ function indb(o, n, s, l) {
   if (n === 'HasValue') return true; if (n === 'Value') return o;
   if (n === 'ToString') return B(f => fmt(o, f)); if (n === 'Equals') return B(b => lig(o, b)); if (n === 'CompareTo') return B(b => Math.sign(cmp(o, b)));
 }
+
+// ===== JSON og HttpClient =====
+let api;
+const HTTPKODER = { 200: 'OK', 201: 'Created', 204: 'NoContent', 400: 'BadRequest', 401: 'Unauthorized', 403: 'Forbidden', 404: 'NotFound', 405: 'MethodNotAllowed', 500: 'InternalServerError', 503: 'ServiceUnavailable' };
+const WEB = { ufoelsom: 1, lille: 1 }; // HttpClient bruger web-reglerne: navnPaaFelt i JSON, og store/små bogstaver er ligegyldige
+function fraJson(j, t, r, sti = '$') {
+  const nej = () => kast('JsonException', `The JSON value could not be converted to ${sysNavn(tstr(t))}. Path: ${sti}`);
+  if (j === null) return vaerditype(t) && !t.nul ? nej() : null;
+  if (HELTAL[t.n]) return Number.isInteger(j) ? j : nej();
+  if (t.n === 'double' || t.n === 'float' || t.n === 'decimal') return typeof j === 'number' ? new D(j, t.n === 'decimal' ? 'decimal' : 'double') : nej();
+  if (t.n === 'string') return typeof j === 'string' ? j : nej(); if (t.n === 'bool') return typeof j === 'boolean' ? j : nej();
+  if (t.n === 'List' || t.n === 'array' || LISTER.includes(t.n)) return Array.isArray(j) ? new L(j.map((x, i) => fraJson(x, t.a[0], r, `${sti}[${i}]`)), t.n === 'array' ? 'array' : 'list', t.a[0]) : nej();
+  if (typeof j !== 'object' || Array.isArray(j)) return nej();
+  if (t.n === 'Dictionary') { const d = new Dict(t.a[0], t.a[1]); for (const k in j) d.m.set(nogle(k), [k, fraJson(j[k], t.a[1], r, sti + '.' + k)]); return d; }
+  const c = kl[t.n]; if (!c || c.slags === 'enum' || c.slags === 'interface') kast('NotSupportedException', `Simulatoren kan ikke lave JSON om til '${tstr(t)}'.`);
+  const find = n => { const k = Object.keys(j).find(k => k === n || (r.ufoelsom && k.toLowerCase() === n.toLowerCase())); return k === undefined ? undefined : [j[k], sti + '.' + k]; };
+  const laes = (n, t) => { const f = find(n); return f && fraJson(f[0], t, r, f[1]); };
+  const o = new Obj(c); o.prim = {};
+  konstruer(o, c, c.prim ? c.prim.map(p => laes(p.n, p.t) ?? (find(p.n) || !p.std ? standard(p.t) : ev(p.std, c.glob))) : [], nu);
+  for (const f of medlAlle(c)) { if (c.prim?.some(p => p.n === f.n)) continue; const v = laes(f.n, f.t); if (v !== undefined) o.f[f.n] = v; else if (f.m.has('required')) kast('JsonException', `JSON deserialization for type '${c.navn}' was missing required properties, including the following: '${f.n}'.`); }
+  return o;
+}
+function tilJson(v, r, dyb = 0) {
+  const nl = r.pen ? '\n' + '  '.repeat(dyb + 1) : '', slut = r.pen ? '\n' + '  '.repeat(dyb) : '', pak = (a, d, b) => d.length ? a + nl + d.join(',' + nl) + slut + b : a + b;
+  const navn = n => JSON.stringify(r.lille ? n[0].toLowerCase() + n.slice(1) : n), tekst = s => JSON.stringify(s).replace(/[^\x20-\x7e]/g, c => '\\u' + c.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0'));
+  if (v === null || v === undefined) return 'null'; if (typeof v === 'string') return tekst(v); if (typeof v === 'boolean') return String(v);
+  if (typeof v === 'number' || v instanceof D) return fmt(v); if (v instanceof Ch) return tekst(v.v); if (v instanceof En) return String(v.v);
+  if (v instanceof L) return pak('[', v.a.map(x => tilJson(x, r, dyb + 1)), ']');
+  const par = v instanceof Dict ? [...v.m.values()].map(([k, x]) => [tekst(fmt(k)), x]) : v.c.anon ? Object.entries(v.f).map(([k, x]) => [navn(k), x]) : (() => { const a = []; for (let c = v.c; c; c = c.far) a.unshift(...Object.values(c.medl).filter(m => m.k === 'prop' && m.get && m.m.has('public') && !m.m.has('static'))); return a.map(m => [navn(m.n), hentM(v, m.n, { c: v.c })]); })();
+  return pak('{', par.map(([k, x]) => k + (r.pen ? ': ' : ':') + tilJson(x, r, dyb + 1)), '}');
+}
+const jsonTekst = (s, t, r) => { let j; try { j = JSON.parse(s); } catch { kast('JsonException', s.trim() ? `'${s.trim()[0]}' is an invalid start of a value. Path: $ | LineNumber: 0 | BytePositionInLine: 0.` : 'The input does not contain any JSON tokens.'); } return fraJson(j, t, r); };
+const medType = (navn, f) => Object.assign(() => komp('CS0411', `The type arguments for method '${navn}' cannot be inferred from the usage. Try specifying the type arguments explicitly.`), { gen: (ta, a) => { if (!ta) komp('CS0411', `The type arguments for method '${navn}' cannot be inferred from the usage. Try specifying the type arguments explicitly.`); tjekType(ta[0], null, null, nu); return f(ta[0], ...a); } });
+const regler = o => o?.regler || {};
+const lavUri = s => typeof s === 'string' ? { tn: 'Uri', uri: s, api: { ToString: () => s } } : s;
+function lavSvar(r) {
+  const ok = r.status >= 200 && r.status < 300, sc = kl.HttpStatusCode.v.find(e => e.v === r.status);
+  const svar = { tn: 'HttpResponseMessage', dispose() {}, api: {
+    StatusCode: sc, IsSuccessStatusCode: ok,
+    EnsureSuccessStatusCode: () => ok ? svar : httpFejl(r.status),
+    Content: { tn: 'HttpContent', api: { ReadAsStringAsync: () => new Task(r.tekst), ReadFromJsonAsync: medType('HttpContent.ReadFromJsonAsync<T>()', t => new Task(jsonTekst(r.tekst, t, WEB))) } },
+  } };
+  return svar;
+}
+const HTTPORD = { 400: 'Bad Request', 401: 'Unauthorized', 404: 'Not Found', 405: 'Method Not Allowed', 503: 'Service Unavailable' };
+const httpFejl = status => { const o = new Obj(kl.HttpRequestException); o.f.Message = `Response status code does not indicate success: ${status} (${HTTPORD[status] || ''}).`; o.f.InnerException = null; o.f.StatusCode = kl.HttpStatusCode.v.find(e => e.v === status); throw new Kast(o, nu); };
+const HTTPTYPER = {
+  Uri: s => lavUri(s),
+  JsonSerializerOptions: () => { const o = { tn: 'JsonSerializerOptions', regler: {}, api: {}, saet(n, v) { if (n === 'PropertyNameCaseInsensitive') o.regler.ufoelsom = v; else if (n === 'WriteIndented') o.regler.pen = v; else if (n === 'PropertyNamingPolicy') o.regler.lille = v !== null; else ukendt(o, n); return v; } }; return o; },
+  HttpClient: () => {
+    let rod = '', sek = 100; const headers = {};
+    const send = (metode, url, tekst) => {
+      url = url?.uri ?? url; if (!/^https?:/.test(url)) { if (!rod) kast('InvalidOperationException', 'An invalid request URI was provided. Either the request URI must be an absolute URI or BaseAddress must be set.'); url = new URL(url, rod).href; }
+      const r = api.kald(metode, url, headers, tekst, sek);
+      if (r.timeout) kast('TaskCanceledException', `The request was canceled due to the configured HttpClient.Timeout of ${sek} seconds elapsing.`);
+      if (r.afbrudt) kast('HttpRequestException', r.afbrudt); return r;
+    };
+    const krop = v => tilJson(v, WEB), klar = r => r.status >= 200 && r.status < 300 ? r : httpFejl(r.status);
+    return { tn: 'HttpClient', dispose() {},
+      saet(n, v) { if (n === 'BaseAddress') rod = v.uri ?? komp('CS0029', "Cannot implicitly convert type 'string' to 'System.Uri'", nu); else if (n === 'Timeout') sek = v.sek ?? komp('CS0029', `Cannot implicitly convert type '${tnavn(v)}' to 'System.TimeSpan'`, nu); else ukendt(this, n); return v; },
+      api: {
+        get BaseAddress() { return lavUri(rod); }, DefaultRequestHeaders: { tn: 'HttpRequestHeaders', api: { Add: (n, v) => { headers[n] = v; } } },
+        GetAsync: u => new Task(lavSvar(send('GET', u))), DeleteAsync: u => new Task(lavSvar(send('DELETE', u))), GetStringAsync: u => new Task(klar(send('GET', u)).tekst),
+        GetFromJsonAsync: medType('HttpClient.GetFromJsonAsync<T>(string)', (t, u) => new Task(jsonTekst(klar(send('GET', u)).tekst, t, WEB))),
+        PostAsJsonAsync: (u, v) => new Task(lavSvar(send('POST', u, krop(v)))), PutAsJsonAsync: (u, v) => new Task(lavSvar(send('PUT', u, krop(v)))), PatchAsJsonAsync: (u, v) => new Task(lavSvar(send('PATCH', u, krop(v)))),
+      } };
+  },
+};
 
 // ===== EF Core =====
 const klon = o => structuredClone(o);
@@ -958,13 +1035,13 @@ function sqlFor(q, slut) {
 const dybt = (a, b) => { if (a instanceof L && b instanceof L) return a.a.length === b.a.length && a.a.every((x, i) => dybt(x, b.a[i])); if (a instanceof Dict && b instanceof Dict) return a.m.size === b.m.size && [...a.m].every(([k, v]) => b.m.has(k) && dybt(v[1], b.m.get(k)[1])); if (typeof a === 'boolean' || typeof b === 'boolean') return a === b; if (tal(a) !== null && tal(b) !== null) return Math.abs(tal(a) - tal(b)) < 1e-9; return lig(a, b); };
 const vis = v => v === undefined ? 'void' : v === null ? 'null' : typeof v === 'string' ? JSON.stringify(v) : typeof v === 'boolean' ? String(v) : v instanceof Ch ? `'${v.v}'` : v instanceof L ? '[' + v.a.map(vis).join(', ') + ']' : v instanceof Dict ? '{ ' + [...v.m.values()].map(([k, w]) => `${vis(k)}: ${vis(w)}`).join(', ') + ' }' : v instanceof D && v.k === 'decimal' ? fmt(v) + 'm' : fmt(v);
 function koerProgram({ kode, foer, prep, test }, udskriv) {
-  grundKl(); STAT = lavStat(); ud = udskriv; sqlLog = []; lagre = {}; kaldDybde = 0; nu = 0;
+  grundKl(); STAT = lavStat(); ud = udskriv; sqlLog = []; api = lavApi(); lagre = {}; kaldDybde = 0; nu = 0;
   const glob = scope(null, { top: 1 }), r = { sql: [], fejl: null };
   const fejlAf = e => { if (e.comp) return { tekst: e.message, linje: e.l || null, comp: 1 }; if (e instanceof Kast) { const i = e.o.f.InnerException; return { tekst: `Unhandled exception. ${exNavn(e.o.c)}: ${e.o.f.Message}${i ? `\n ---> ${exNavn(i.c)}: ${i.f.Message}` : ''}`, linje: e.l || nu }; } if (e.stak || e instanceof RangeError) return { tekst: 'Stack overflow. Metoden kalder sig selv uden at stoppe.', linje: nu }; return { tekst: e.message, linje: nu }; };
   const saet = t => { const p = new Parser(tokens(t)).fil(); erklaer(p.typer, glob); return p.st; };
   try { if (foer) { ud = { skriv() {} }; const f = new Parser(tokens(foer)).fil(), k = new Parser(tokens(kode)).fil(); erklaer([...f.typer, ...k.typer], glob); koerAlle(f.st, glob); sqlLog.length = 0; nu = 0; ud = udskriv; koerTop(k.st, glob); } else koerTop(saet(kode), glob); }
-  catch (e) { r.fejl = fejlAf(e); if (!r.fejl.comp) r.sql = [...sqlLog]; return r; }
-  r.sql = [...sqlLog]; if (!test) return r; ud = { skriv() {} };
+  catch (e) { r.fejl = fejlAf(e); if (!r.fejl.comp) { r.sql = [...sqlLog]; r.kald = [...api.log]; } return r; }
+  r.sql = [...sqlLog]; r.kald = [...api.log]; if (!test) return r; ud = { skriv() {} };
   let pf = null; if (prep) try { koerAlle(saet(prep), glob); } catch (e) { pf = fejlAf(e).tekst; }
   r.test = test.map(t => { if (pf) return { ...t, ok: false, fejl: true, fik: pf }; try { const u = q => { const p = new Parser(tokens(q)); return ev(p.udtryk(), scope(glob)); }; const v = u(t.udtryk); return { ...t, ok: dybt(v, u(t.svar)), fik: vis(v) }; } catch (e) { return { ...t, ok: false, fejl: true, fik: fejlAf(e).tekst }; } });
   return r;

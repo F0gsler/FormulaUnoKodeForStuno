@@ -50,21 +50,21 @@ Tekst med huller i skrives med *backticks* og `${}`:
 `Hej ${navn}`
 ```
 
-**Din opgave:** Skriv `hilsen(navn, by)`, som returnerer for eksempel `Leif fra Ribe`.
+**Din opgave:** Skriv `hilsen(navn, by)`, som returnerer for eksempel `Leif fra Ferrari`.
 --- start
 const hilsen = (navn, by) => {
 
 };
 
-console.log(hilsen("Leif", "Ribe"));
+console.log(hilsen("Leif", "Ferrari"));
 --- sol
 const hilsen = (navn, by) => {
   return `${navn} fra ${by}`;
 };
 
-console.log(hilsen("Leif", "Ribe"));
+console.log(hilsen("Leif", "Ferrari"));
 --- test
-hilsen("Leif", "Ribe") :: "Leif fra Ribe"
+hilsen("Leif", "Ferrari") :: "Leif fra Ferrari"
 hilsen("Eva", "Aarhus") :: "Eva fra Aarhus"
 --- hint
 Får du `undefined`? I en funktion med `{ }` skal svaret sendes tilbage udtrykkeligt.
@@ -140,10 +140,10 @@ Tegn en tallinje, og sæt mærker ved 3, 18 og 65. Hvilken side hører selve gr�
 Et **array** er JavaScripts liste:
 
 ```
-const last = ["sild", "salt"];
-last[0];             // "sild"
+const last = ["dæk", "olie"];
+last[0];             // "dæk"
 last.length;         // 2 (ingen parenteser)
-last.push("rav");    // tilføj bagerst
+last.push("benzin");    // tilføj bagerst
 
 for (const vare of last) {
   console.log(vare);
@@ -201,9 +201,9 @@ const samletPris = (kurv) => {
 };
 
 console.log(samletPris([
-  { navn: "sild", pris: 5, antal: 3 },
-  { navn: "rav", pris: 90, antal: 0 },
-  { navn: "salt", pris: 20, antal: 1 },
+  { navn: "dæk", pris: 5, antal: 3 },
+  { navn: "benzin", pris: 90, antal: 0 },
+  { navn: "olie", pris: 20, antal: 1 },
 ]));
 --- sol
 const samletPris = (kurv) => {
@@ -214,9 +214,9 @@ const samletPris = (kurv) => {
 };
 
 console.log(samletPris([
-  { navn: "sild", pris: 5, antal: 3 },
-  { navn: "rav", pris: 90, antal: 0 },
-  { navn: "salt", pris: 20, antal: 1 },
+  { navn: "dæk", pris: 5, antal: 3 },
+  { navn: "benzin", pris: 90, antal: 0 },
+  { navn: "olie", pris: 20, antal: 1 },
 ]));
 --- test
 samletPris([{ navn: "a", pris: 5, antal: 3 }, { navn: "b", pris: 20, antal: 1 }]) :: 35
@@ -264,10 +264,10 @@ const leif = { navn: "Leif", liv: 80 };
 console.log(helbred(leif, 15));
 console.log(leif);
 --- prep
-const _h = { navn: "Bo", liv: 50, by: "Ribe" };
+const _h = { navn: "Bo", liv: 50, by: "Ferrari" };
 const _n = helbred(_h, 20);
 --- test
-Mere liv, resten bevaret :: _n :: { navn: "Bo", liv: 70, by: "Ribe" }
+Mere liv, resten bevaret :: _n :: { navn: "Bo", liv: 70, by: "Ferrari" }
 Originalen er urørt :: _h.liv :: 50
 helbred({ navn: "A", liv: 95 }, 50).liv :: 100
 --- hint
@@ -331,10 +331,10 @@ async function hent() {
 
 Fejl gribes med `try { ... } catch (fejl) { ... }`.
 
-**Din opgave:** `hentPris(vare)` er givet og svarer lidt efter. Den *fejler*, hvis varen er ukendt. Skriv `prisTekst(vare)`, som giver for eksempel `"rav: 90 kr"`, eller `"rav: ukendt"`, hvis opslaget fejler.
+**Din opgave:** `hentPris(vare)` er givet og svarer lidt efter. Den *fejler*, hvis varen er ukendt. Skriv `prisTekst(vare)`, som giver for eksempel `"benzin: 90 kr"`, eller `"benzin: ukendt"`, hvis opslaget fejler.
 --- start
 function hentPris(vare) {
-  const priser = { rav: 90, sild: 5 };
+  const priser = { benzin: 90, dæk: 5 };
   return new Promise((ok, fejl) => {
     setTimeout(() => {
       if (vare in priser) ok(priser[vare]);
@@ -347,10 +347,10 @@ async function prisTekst(vare) {
 
 }
 
-console.log(await prisTekst("rav"));
+console.log(await prisTekst("benzin"));
 --- sol
 function hentPris(vare) {
-  const priser = { rav: 90, sild: 5 };
+  const priser = { benzin: 90, dæk: 5 };
   return new Promise((ok, fejl) => {
     setTimeout(() => {
       if (vare in priser) ok(priser[vare]);
@@ -368,25 +368,25 @@ async function prisTekst(vare) {
   }
 }
 
-console.log(await prisTekst("rav"));
+console.log(await prisTekst("benzin"));
 --- test
-await prisTekst("rav") :: "rav: 90 kr"
-await prisTekst("sild") :: "sild: 5 kr"
-await prisTekst("guld") :: "guld: ukendt"
+await prisTekst("benzin") :: "benzin: 90 kr"
+await prisTekst("dæk") :: "dæk: 5 kr"
+await prisTekst("gummi") :: "gummi: ukendt"
 --- hint
 Skriv den glade vej først: hent prisen, og lav teksten. Får du `[object Promise]`, mangler der et `await`.
 Pak det ind i `try`, når det virker. Hvad skal `catch` returnere?
 
-## js-boss | Mesterprøve: Kampstatistik | 60
-Du får en liste med kampe:
+## js-boss | Mesterprøve: Ranglisten | 60
+Du får en liste med dueller:
 
 ```
 [{ vinder: "Leif", taber: "Bo", point: 3 }, ...]
 ```
 
-**Din opgave:** Skriv `rangliste(kampe)`, som returnerer et array af `{ navn, point }`:
+**Din opgave:** Skriv `rangliste(dueller)`, som returnerer et array af `{ navn, point }`:
 
-- Vinderen får kampens point, og taberen får 0. Men taberen **skal med** på listen.
+- Vinderen får duellens point, og taberen får 0. Men taberen **skal med** på listen.
 - Sortér efter flest point. Har to lige mange, så alfabetisk efter navn.
 
 Nyttigt:
@@ -399,7 +399,7 @@ liste.sort((x, y) => y.point - x.point)
 
 Sorteringsfunktionen returnerer et negativt tal, når `x` skal stå før `y`.
 --- start
-function rangliste(kampe) {
+function rangliste(dueller) {
 
 }
 
@@ -408,9 +408,9 @@ console.log(rangliste([
   { vinder: "Astrid", taber: "Leif", point: 5 },
 ]));
 --- sol
-function rangliste(kampe) {
+function rangliste(dueller) {
   const sum = {};
-  for (const k of kampe) {
+  for (const k of dueller) {
     sum[k.vinder] = (sum[k.vinder] || 0) + k.point;
     sum[k.taber] = sum[k.taber] || 0;
   }

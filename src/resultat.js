@@ -1,0 +1,8 @@
+// Viser det, en kørsel gav: udskrift, tabeller, API-kald, SQL og fejl.
+import { esc } from './ui.js';
+import { md } from './markdown.js';
+import { FORKLAR } from './fejlforklaringer.js';
+
+const fejlHtml = f => { const h = FORKLAR.find(([r]) => r.test(f.tekst)); return `<div class="fejl"><code>${esc(f.tekst)}</code>${f.linje ? ` på linje ${+f.linje}` : ''}${h ? md(h[1]) : ''}</div>`; };
+const tabHtml = t => `<div class="scroll"><table><thead><tr>${t.kolonner.map(k => `<th>${esc(k)}</th>`).join('')}</tr></thead><tbody>${t.raekker.map(r => `<tr>${r.map(v => `<td>${v === null ? '<span class="mat">NULL</span>' : esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${t.ialt > t.raekker.length ? `<p class="mat">Viser ${t.raekker.length} af ${t.ialt} rækker</p>` : ''}`;
+export const udHtml = (r, sprog) => (r.ud ? `<pre>${esc(r.ud)}</pre>` : '') + (r.tabeller || []).map(tabHtml).join('') + (r.kald?.length ? `<details class="sqllog" open><summary>Kald til API’en (${r.kald.length})</summary><pre><code>${esc(r.kald.slice(0, 60).join('\n'))}</code></pre></details>` : '') + (r.sql?.length ? `<details class="sqllog" open><summary>SQL sendt til databasen (${r.sql.length})</summary>${r.sql.slice(0, 60).map(x => `<pre><code>${esc(x)}</code></pre>`).join('')}</details>` : '') + (r.fejl ? fejlHtml(r.fejl) : !r.ud && !r.tabeller?.length && !r.sql?.length && !r.kald?.length ? `<p class="mat">Koden kørte uden fejl, men gav ikke noget resultat at vise.${sprog === 'py' ? ' Brug print() for at se en værdi.' : sprog === 'cs' ? ' Brug Console.WriteLine() for at se en værdi.' : sprog === 'js' ? ' Brug console.log() for at se en værdi.' : ''}</p>` : '');

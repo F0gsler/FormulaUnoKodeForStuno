@@ -1,56 +1,56 @@
 # Klasser og objekter
 
 ## oop-hvorfor | Hvorfor objekter? | 15
-Forestil dig et spil med 50 skibe. Hvert skib har et navn, en fart og et skrog. Du kan lave tre lister og holde styr på, at plads 7 i alle tre hører sammen. Det går galt den dag, du sletter fra den ene liste og glemmer de andre.
+Forestil dig et spil med 50 biler. Hver bil har et navn, en fart og et skrog. Du kan lave tre lister og holde styr på, at plads 7 i alle tre hører sammen. Det går galt den dag, du sletter fra den ene liste og glemmer de andre.
 
 **Objektorienteret programmering** samler data og de funktioner, der arbejder på dem, ét sted.
 
-- En **klasse** er tegningen: "sådan ser et skib ud".
-- Et **objekt** (en *instans*) er et bestemt skib, bygget efter tegningen.
+- En **klasse** er tegningen: "sådan ser en bil ud".
+- Et **objekt** (en *instans*) er en bestemt bil, bygget efter tegningen.
 
-Du har klassen `Skib` og laver 50 skibe. Hvad har du?
+Du har klassen `Bil` og laver 50 biler. Hvad har du?
 --- quiz
 - 50 klasser og 1 objekt :: Tænk på tegningen. Laver man en ny tegning for hvert hus, man bygger?
-* 1 klasse og 50 objekter :: Netop. Én tegning og mange skibe, hver med sine egne værdier.
-- 1 klasse og 1 objekt :: Så ville alle 50 skibe dele navn og fart. Har de ikke hver deres?
+* 1 klasse og 50 objekter :: Netop. Én tegning og mange biler, hver med sine egne værdier.
+- 1 klasse og 1 objekt :: Så ville alle 50 biler dele navn og fart. Har de ikke hver deres?
 
 ## oop-init | Byg dit første objekt | 25
 ```
-class Kriger:
+class Motor:
     def __init__(self, navn, liv):
         self.navn = navn
         self.liv = liv
 
-leif = Kriger("Leif", 100)
-print(leif.navn)
+r = Motor("Nova", 100)
+print(r.navn)
 ```
 
 `__init__` kører automatisk, når objektet bliver lavet. Den kaldes en **konstruktør**.
 
-Hvad er `self`? Det er **det objekt, vi arbejder på lige nu**. `self.navn = navn` betyder "gem navnet *på dette objekt*". Python sender selv `self` med, så du giver kun to værdier i `Kriger("Leif", 100)`.
+Hvad er `self`? Det er **det objekt, vi arbejder på lige nu**. `self.navn = navn` betyder "gem navnet *på dette objekt*". Python sender selv `self` med, så du giver kun to værdier i `Motor("Nova", 100)`.
 
-**Din opgave:** Lav klassen `Skib` med attributterne `navn` og `aarer`.
+**Din opgave:** Lav klassen `Bil` med attributterne `navn` og `mekanikere`.
 --- start
-class Skib:
+class Bil:
     pass
 
 # Fjern # herunder, når klassen er klar
-# s = Skib("Ormen", 34)
-# print(s.navn, s.aarer)
+# s = Bil("Lynet", 34)
+# print(s.navn, s.mekanikere)
 --- sol
-class Skib:
-    def __init__(self, navn, aarer):
+class Bil:
+    def __init__(self, navn, mekanikere):
         self.navn = navn
-        self.aarer = aarer
+        self.mekanikere = mekanikere
 
-s = Skib("Ormen", 34)
-print(s.navn, s.aarer)
+s = Bil("Lynet", 34)
+print(s.navn, s.mekanikere)
 --- test
-Skib("Ormen", 34).navn :: "Ormen"
-Skib("Ormen", 34).aarer :: 34
-Skib("Svanen", 20).navn :: "Svanen"
+Bil("Lynet", 34).navn :: "Lynet"
+Bil("Lynet", 34).mekanikere :: 34
+Bil("Pilen", 20).navn :: "Pilen"
 --- hint
-Sammenlign med Kriger. Hvilke navne skal skiftes ud, og hvad er præcis det samme?
+Sammenlign med Motor. Hvilke navne skal skiftes ud, og hvad er præcis det samme?
 Der skal være **to** understregninger på hver side af `init`.
 Uden `self.` foran bliver værdien en almindelig lokal variabel og forsvinder, når `__init__` er færdig.
 
@@ -58,58 +58,58 @@ Uden `self.` foran bliver værdien en almindelig lokal variabel og forsvinder, n
 En **metode** er en funktion, der hører til en klasse. Den får `self` som første parameter og kan læse og ændre objektets data:
 
 ```
-class Kriger:
+class Motor:
     def __init__(self, liv):
         self.liv = liv
 
     def tag_skade(self, skade):
         self.liv = self.liv - skade
 
-k = Kriger(100)
+k = Motor(100)
 k.tag_skade(30)   # k.liv er nu 70
 ```
 
-**Din opgave:** Giv `Skattekiste` to metoder:
-- `laeg_i(antal)` lægger mønter i kisten.
-- `tag_ud(antal)` trækker mønter fra og returnerer `True`. Er der ikke nok, skal **intet** ændres, og metoden returnerer `False`.
+**Din opgave:** Giv `Konto` to metoder:
+- `indsaet(antal)` lægger point på kontoen.
+- `haev(antal)` trækker point fra og returnerer `True`. Er der ikke nok, skal **intet** ændres, og metoden returnerer `False`.
 --- start
-class Skattekiste:
+class Konto:
     def __init__(self):
-        self.moenter = 0
+        self.saldo = 0
 
-kiste = Skattekiste()
+konto = Konto()
 --- sol
-class Skattekiste:
+class Konto:
     def __init__(self):
-        self.moenter = 0
+        self.saldo = 0
 
-    def laeg_i(self, antal):
-        self.moenter = self.moenter + antal
+    def indsaet(self, antal):
+        self.saldo = self.saldo + antal
 
-    def tag_ud(self, antal):
-        if antal > self.moenter:
+    def haev(self, antal):
+        if antal > self.saldo:
             return False
-        self.moenter = self.moenter - antal
+        self.saldo = self.saldo - antal
         return True
 
-kiste = Skattekiste()
+konto = Konto()
 --- prep
-_k = Skattekiste()
-_k.laeg_i(50)
-_k.laeg_i(20)
-_a = _k.moenter
-_b = _k.tag_ud(30)
-_c = _k.moenter
-_d = _k.tag_ud(500)
+_k = Konto()
+_k.indsaet(50)
+_k.indsaet(20)
+_a = _k.saldo
+_b = _k.haev(30)
+_c = _k.saldo
+_d = _k.haev(500)
 --- test
-Efter 50 + 20 mønter :: _a :: 70
+Efter 50 + 20 point :: _a :: 70
 Tag 30 ud lykkes :: _b :: True
 Der er 40 tilbage :: _c :: 40
 Tag 500 ud afvises :: _d :: False
-Afvisning ændrer intet :: _k.moenter :: 40
+Afvisning ændrer intet :: _k.saldo :: 40
 --- hint
 Metoderne skal rykkes ind, så de står på linje med `def __init__`.
-I `tag_ud`: hvad skal du spørge om, *før* du trækker noget fra?
+I `haev`: hvad skal du spørge om, *før* du trækker noget fra?
 
 # De fire idéer
 
@@ -181,47 +181,47 @@ class Ulv(Dyr):
         self.flok = flok
 ```
 
-`super()` betyder "forælderklassen". Brug kun arv, når du kan sige "**er en**": en ulv *er et* dyr. Et skib *har* et sejl, men det *er* ikke et sejl.
+`super()` betyder "forælderklassen". Brug kun arv, når du kan sige "**er en**": en ulv *er et* dyr. En bil *har* en motor, men den *er* ikke en motor.
 
-**Din opgave:** Lav `Langskib`, der arver fra `Skib` og også har `skjolde`. Tilføj metoden `styrke()`, som returnerer `fart + skjolde`.
+**Din opgave:** Lav `Racerbil`, der arver fra `Bil` og også har `vingegreb`. Tilføj metoden `kurvefart()`, som returnerer `fart + vingegreb`.
 --- start
-class Skib:
+class Bil:
     def __init__(self, navn, fart):
         self.navn = navn
         self.fart = fart
 
     def beskriv(self):
-        return f"{self.navn} sejler {self.fart} knob"
+        return f"{self.navn} kører {self.fart} km/t"
 
-# Lav Langskib her
+# Lav Racerbil her
 --- sol
-class Skib:
+class Bil:
     def __init__(self, navn, fart):
         self.navn = navn
         self.fart = fart
 
     def beskriv(self):
-        return f"{self.navn} sejler {self.fart} knob"
+        return f"{self.navn} kører {self.fart} km/t"
 
-class Langskib(Skib):
-    def __init__(self, navn, fart, skjolde):
+class Racerbil(Bil):
+    def __init__(self, navn, fart, vingegreb):
         super().__init__(navn, fart)
-        self.skjolde = skjolde
+        self.vingegreb = vingegreb
 
-    def styrke(self):
-        return self.fart + self.skjolde
+    def kurvefart(self):
+        return self.fart + self.vingegreb
 --- prep
-_l = Langskib("Ormen", 15, 32)
+_l = Racerbil("Lynet", 15, 32)
 --- test
-_l.beskriv() :: "Ormen sejler 15 knob"
-_l.skjolde :: 32
-_l.styrke() :: 47
-isinstance(_l, Skib) :: True
+_l.beskriv() :: "Lynet kører 15 km/t"
+_l.vingegreb :: 32
+_l.kurvefart() :: 47
+isinstance(_l, Bil) :: True
 --- need
-super\(\) :: Lad Skib sætte navn og fart ved at bruge super()
+super\(\) :: Lad Bil sætte navn og fart ved at bruge super()
 --- hint
 Hvor skriver man, hvem man arver fra? Kig på linjen `class Ulv(Dyr):`.
-`__init__` i Langskib får tre værdier ud over `self`. Hvilke to skal sendes videre til `super().__init__`?
+`__init__` i Racerbil får tre værdier ud over `self`. Hvilke to skal sendes videre til `super().__init__`?
 
 ## oop-poly | Polymorfi: samme ord, ny betydning | 35
 **Polymorfi** betyder, at forskellige objekter svarer på den **samme** metode på hver sin måde.
@@ -282,58 +282,58 @@ isinstance|type\( :: Funktionen skal ikke spørge om typen, bare kalde areal()
 Byg og test én klasse ad gangen. Får du `None`, mangler der et `return`.
 `samlet_areal` er akkumulator-mønsteret fra Python-kurset.
 
-## oop-boss | Mesterprøve: Holmgang | 60
-To vikinger mødes i duel. Byg klassen `Viking(navn, liv, styrke)` med:
+## oop-boss | Mesterprøve: Duel | 60
+To kørere kører om kap, til den enes dæk er slidt op. Byg klassen `Koerer(navn, daek, tempo)` med:
 
-- `lever()` returnerer `True`, når liv er over 0.
-- `angrib(modstander)` trækker angriberens styrke fra modstanderens liv. Liv må ikke komme under 0.
+- `koerer()` returnerer `True`, når der er dæk tilbage (over 0).
+- `pres(rival)` slider rivalens dæk med kørerens eget tempo. Dækkene må ikke komme under 0.
 
-Skriv derefter funktionen `holmgang(a, b)`. `a` slår først, og så skiftes de, til den ene ikke lever. Returnér **navnet** på vinderen.
+Skriv derefter funktionen `duel(a, b)`. `a` presser først, og så skiftes de, til den ene ikke kører mere. Returnér **navnet** på vinderen.
 
-En metode kan sagtens få *et andet objekt* som parameter: `modstander.liv` er den andens liv, `self.styrke` er din egen.
+En metode kan sagtens få *et andet objekt* som parameter: `rival.daek` er den andens dæk, `self.tempo` er dit eget.
 --- start
-class Viking:
+class Koerer:
     pass
 
-def holmgang(a, b):
+def duel(a, b):
     pass
 --- sol
-class Viking:
-    def __init__(self, navn, liv, styrke):
+class Koerer:
+    def __init__(self, navn, daek, tempo):
         self.navn = navn
-        self.liv = liv
-        self.styrke = styrke
+        self.daek = daek
+        self.tempo = tempo
 
-    def lever(self):
-        return self.liv > 0
+    def koerer(self):
+        return self.daek > 0
 
-    def angrib(self, modstander):
-        modstander.liv = modstander.liv - self.styrke
-        if modstander.liv < 0:
-            modstander.liv = 0
+    def pres(self, rival):
+        rival.daek = rival.daek - self.tempo
+        if rival.daek < 0:
+            rival.daek = 0
 
-def holmgang(a, b):
+def duel(a, b):
     while True:
-        a.angrib(b)
-        if not b.lever():
+        a.pres(b)
+        if not b.koerer():
             return a.navn
-        b.angrib(a)
-        if not a.lever():
+        b.pres(a)
+        if not a.koerer():
             return b.navn
 --- prep
-_x = Viking("Leif", 10, 4)
-_y = Viking("Bo", 6, 3)
-_x.angrib(_y)
-_l1 = _y.liv
-_x.angrib(_y)
+_x = Koerer("Leif", 10, 4)
+_y = Koerer("Bo", 6, 3)
+_x.pres(_y)
+_l1 = _y.daek
+_x.pres(_y)
 --- test
-Bo mister 4 liv :: _l1 :: 2
-Liv stopper ved 0 :: _y.liv :: 0
-_y.lever() :: False
-_x.lever() :: True
-holmgang(Viking("Leif", 20, 5), Viking("Bo", 20, 5)) :: "Leif"
-holmgang(Viking("Leif", 5, 5), Viking("Astrid", 50, 9)) :: "Astrid"
+Bo mister 4 på dækkene :: _l1 :: 2
+Dækkene stopper ved 0 :: _y.daek :: 0
+_y.koerer() :: False
+_x.koerer() :: True
+duel(Koerer("Leif", 20, 5), Koerer("Bo", 20, 5)) :: "Leif"
+duel(Koerer("Leif", 5, 5), Koerer("Astrid", 50, 9)) :: "Astrid"
 --- hint
-Få `Viking` til at bestå sine egne tests, før du går i gang med `holmgang`.
-Efter hvert slag skal du tjekke, om den ramte stadig lever. Hvem har vundet, hvis ikke?
-En `while`-løkke passer godt, for du ved ikke på forhånd, hvor mange slag der skal til.
+Få `Koerer` til at bestå sine egne tests, før du går i gang med `duel`.
+Efter hvert pres skal du tjekke, om rivalen stadig kører. Hvem har vundet, hvis ikke?
+En `while`-løkke passer godt, for du ved ikke på forhånd, hvor mange gange der skal presses.

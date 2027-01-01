@@ -38,7 +38,7 @@ Du kan returnere midt i løkken. Så stopper søgningen, lige når du har fundet
 def find(liste, maal):
     pass
 
-print(find(["sild", "rav"], "rav"))
+print(find(["dæk", "benzin"], "benzin"))
 --- sol
 def find(liste, maal):
     for i, x in enumerate(liste):
@@ -46,9 +46,9 @@ def find(liste, maal):
             return i
     return -1
 
-print(find(["sild", "rav"], "rav"))
+print(find(["dæk", "benzin"], "benzin"))
 --- test
-find(["sild", "rav"], "rav") :: 1
+find(["dæk", "benzin"], "benzin") :: 1
 find([4, 7, 7], 7) :: 1
 find([1, 2], 9) :: -1
 find([], 1) :: -1
@@ -174,16 +174,16 @@ def ned(n):
 
 Tricket er at **stole på**, at det mindre kald virker.
 
-**Din opgave:** En kiste kan indeholde tal og andre kister (lister): `[1, [2, 3], [4, [5]]]`. Skriv `total(kiste)`, som lægger *alle* tal sammen, uanset hvor dybt de ligger. `isinstance(x, list)` fortæller, om x er en liste.
+**Din opgave:** En boks kan indeholde tal og andre bokse (lister): `[1, [2, 3], [4, [5]]]`. Skriv `total(boks)`, som lægger *alle* tal sammen, uanset hvor dybt de ligger. `isinstance(x, list)` fortæller, om x er en liste.
 --- start
-def total(kiste):
+def total(boks):
     pass
 
 print(total([1, [2, 3], [4, [5]]]))
 --- sol
-def total(kiste):
+def total(boks):
     s = 0
-    for x in kiste:
+    for x in boks:
         if isinstance(x, list):
             s = s + total(x)
         else:
@@ -197,8 +197,8 @@ total([1, 2]) :: 3
 total([]) :: 0
 total([[[[7]]]]) :: 7
 --- hint
-For hvert element er der to muligheder: det er et tal, eller det er en ny kiste. Hvad gør du ved et tal?
-Er elementet en kiste, har du allerede en funktion, der kan finde summen af en kiste. Du er ved at skrive den.
+For hvert element er der to muligheder: det er et tal, eller det er en ny boks. Hvad gør du ved et tal?
+Er elementet en boks, har du allerede en funktion, der kan finde summen af en boks. Du er ved at skrive den.
 
 # Datastrukturer
 
@@ -245,7 +245,7 @@ Kommer der en lukkende, mens stakken er tom, er svaret givet. `pop()` på en tom
 Hvad betyder det, hvis der stadig ligger noget i stakken, når teksten er slut?
 
 ## al-boss | Mesterprøve: Find vej (BFS) | 70
-Øerne er forbundet som en **graf**. Den gemmer vi som en dictionary, hvor hver ø peger på sine naboer:
+Byerne på turen er forbundet som en **graf**. Den gemmer vi som en dictionary, hvor hver by peger på sine naboer:
 
 ```
 kort = {"A": ["B", "C"], "B": ["D"], "C": ["D"], "D": []}
@@ -254,8 +254,8 @@ kort = {"A": ["B", "C"], "B": ["D"], "C": ["D"], "D": []}
 **Bredde først-søgning (BFS)** finder den korteste vej ved at brede sig ud i ringe: først alt, der er 1 skridt væk, så 2 skridt, og så videre.
 
 1. Hold en **kø** (først ind, først ud). `koe.pop(0)` tager den forreste.
-2. Husk, hvem du har **besøgt**, så du ikke sejler i ring.
-3. Læg `(ø, afstand)` i køen, så du ved, hvor langt du er kommet.
+2. Husk, hvem du har **besøgt**, så du ikke kører i ring.
+3. Læg `(by, afstand)` i køen, så du ved, hvor langt du er kommet.
 
 **Din opgave:** Skriv `korteste(kort, start, maal)`, som returnerer antal skridt, eller `-1`, hvis man ikke kan komme dertil.
 --- start
@@ -272,10 +272,10 @@ def korteste(kort, start, maal):
     koe = [(start, 0)]
     besoegt = [start]
     while len(koe) > 0:
-        oe, afstand = koe.pop(0)
-        if oe == maal:
+        by, afstand = koe.pop(0)
+        if by == maal:
             return afstand
-        for nabo in kort[oe]:
+        for nabo in kort[by]:
             if nabo not in besoegt:
                 besoegt.append(nabo)
                 koe.append((nabo, afstand + 1))
@@ -290,8 +290,8 @@ korteste(kort, "A", "D") :: 2
 korteste(kort, "A", "A") :: 0
 korteste(kort, "D", "A") :: -1
 Klarer ringe :: korteste(_ring, "A", "D") :: 3
-Uopnåelig ø :: korteste(_ring, "A", "E") :: -1
+Uopnåelig by :: korteste(_ring, "A", "E") :: -1
 --- hint
 Bliv ved, så længe der er noget i køen. Hvad er det første, du gør i hver omgang?
-Når du har taget en ø ud: er den målet? Hvis ikke, skal dens nye naboer bag i køen. Hvor langt væk er de?
-Kører den uendeligt? Så bliver øer nok ikke markeret som besøgt.
+Når du har taget en by ud: er den målet? Hvis ikke, skal dens nye naboer bag i køen. Hvor langt væk er de?
+Kører den uendeligt? Så bliver byer nok ikke markeret som besøgt.

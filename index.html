@@ -2,23 +2,22 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<title>Kodesaga</title>
-<meta name="claude:search" content="Kodesaga er et dansk læringsspil, hvor man lærer at kode i Python, JavaScript, SQL, C# og EF Core ved at løse små opgaver direkte i browseren. Man vælger en sti (Backend, .NET, Web eller Data), læser en kort forklaring, skriver kode, får den testet og optjener XP. Har hints i trin, en AI-mentor og repetition. Mørkt fjordlandskab med et vikingeskib. Ligner boot.dev, Codecademy og andre interaktive kodekurser.">
+<title>Kode GP</title>
+<meta name="claude:search" content="Kode GP er et dansk læringsspil, hvor man lærer at kode i Python, JavaScript, SQL, C# og EF Core ved at løse små opgaver direkte i browseren. Man vælger en sti (Backend, .NET, Web eller Data), læser en kort forklaring, skriver kode, får den testet og optjener XP. Har hints i trin og repetition. Har også skak: åbninger vist træk for træk med teori, øvelser og spil mod computeren. Temaet er Formel 1 med en racerbane og en tavle med VM-stillingen. Ligner boot.dev, Codecademy og andre interaktive kodekurser.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Grenze:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Exo+2:ital,wght@0,600;0,700;1,700;1,800&family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="vendor/codemirror.css">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="src/style.css">
 </head>
 <body>
 <header>
-  <a class="logo" href="#sti">Kodesaga</a>
-  <nav aria-label="Hovedmenu"><a href="#sti">Stier</a><a href="#repeter">Repetér</a><a href="#leg">Legeplads</a><a href="#profil">Profil</a></nav>
+  <a class="logo" href="#sti">Kode <b>GP</b></a>
+  <nav aria-label="Hovedmenu"><a href="#sti">Stier</a><a href="#repeter">Repetér</a><a href="#leg">Legeplads</a><a href="#skak">Skak</a><a href="#profil">Profil</a></nav>
   <a class="stat" href="#profil" id="stat"></a>
 </header>
 <main id="m"><p class="vent">Henter kurserne …</p></main>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="vendor/codemirror.js"></script>
-<script src="kurser.js"></script>
-<script src="app.js"></script>
+<script type="module" src="src/app.js"></script>
 </body>
 </html>

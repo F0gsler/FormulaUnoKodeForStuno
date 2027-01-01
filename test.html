@@ -1,6 +1,8 @@
-<!DOCTYPE html><html lang="da"><meta charset="utf-8"><title>Kursustest</title><pre id="o">Tester…</pre><script src="kurser.js"></script><script>
+<!DOCTYPE html><html lang="da"><meta charset="utf-8"><title>Kursustest</title><pre id="o">Tester…</pre><script type="module">
+import { KURSER, SQL_DATA } from './src/kurser.js';
+import { laesKursus } from './src/laes-kursus.js';
 (async () => {
-  const w = new Worker('worker.js'), kald = m => new Promise(r => { w.onmessage = e => r(e.data); w.postMessage(m); });
+  const w = new Worker('src/motor/worker.js'), kald = m => new Promise(r => { w.onmessage = e => r(e.data); w.postMessage(m); });
   const fejl = []; let n = 0; const ids = new Set();
   const krav = (l, k) => l.need.every(([r]) => new RegExp(r).test(k)) && !l.forbid.some(([r]) => new RegExp(r).test(k));
   const ok = (l, r, k) => !r.fejl && krav(l, k) && (l.out == null || r.ud.trim() === l.out) && (r.test || []).every(t => t.ok);

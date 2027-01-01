@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Starter Kodesaga på din egen computer. Kræver kun Python 3.8 eller nyere."""
+"""Starter Kode GP på din egen computer. Kræver kun Python 3.8 eller nyere."""
 import json, os, sys, threading, urllib.request, webbrowser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
@@ -19,7 +19,7 @@ class Server(ThreadingHTTPServer):
 class Svar(SimpleHTTPRequestHandler):
     # Skrives direkte, for nogle Windows-maskiner har forkerte typer i registreringsdatabasen.
     extensions_map = {"": "application/octet-stream", ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
-                      ".css": "text/css; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".json": "application/json"}
+                      ".css": "text/css; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".json": "application/json", ".png": "image/png"}
 
     def __init__(self, *a):
         super().__init__(*a, directory=ROD)
@@ -79,15 +79,15 @@ try:
     server = Server(("127.0.0.1", PORT), Svar)
 except OSError:
     try:
-        koerer = b"<title>Kodesaga</title>" in urllib.request.urlopen(URL, timeout=3).read()
+        koerer = b"<title>Kode GP</title>" in urllib.request.urlopen(URL, timeout=3).read()
     except OSError:
         koerer = False
     if koerer:
-        print(f"Kodesaga kører allerede på {URL}")
+        print(f"Kode GP kører allerede på {URL}")
         aabn()
         sys.exit()
     sys.exit(f"Port {PORT} er optaget af et andet program. Vælg en anden ved at sætte miljøvariablen PORT.")
-print(f"Kodesaga kører på {URL}\nLad vinduet være åbent, mens du lærer. Stop med Ctrl+C.")
+print(f"Kode GP kører på {URL}\nLad vinduet være åbent, mens du lærer. Stop med Ctrl+C.")
 aabn()
 try:
     server.serve_forever()

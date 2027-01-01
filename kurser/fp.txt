@@ -127,15 +127,15 @@ En `lambda` er en lille navnløs funktion, god til at fortælle `sorted`, hvad d
 sorted(navne, key=lambda n: len(n))
 ```
 
-**Din opgave:** Varer er dictionaries som `{"navn": "rav", "pris": 90}`. Skriv `billige(varer, maks)`, som returnerer **navnene** på varer med pris højst `maks`, sorteret efter pris med den billigste først.
+**Din opgave:** Varer er dictionaries som `{"navn": "benzin", "pris": 90}`. Skriv `billige(varer, maks)`, som returnerer **navnene** på varer med pris højst `maks`, sorteret efter pris med den billigste først.
 --- start
 def billige(varer, maks):
     pass
 
 lager = [
-    {"navn": "rav", "pris": 90},
-    {"navn": "salt", "pris": 20},
-    {"navn": "sild", "pris": 5},
+    {"navn": "benzin", "pris": 90},
+    {"navn": "olie", "pris": 20},
+    {"navn": "dæk", "pris": 5},
 ]
 print(billige(lager, 50))
 --- sol
@@ -145,14 +145,14 @@ def billige(varer, maks):
     return [v["navn"] for v in fundet]
 
 lager = [
-    {"navn": "rav", "pris": 90},
-    {"navn": "salt", "pris": 20},
-    {"navn": "sild", "pris": 5},
+    {"navn": "benzin", "pris": 90},
+    {"navn": "olie", "pris": 20},
+    {"navn": "dæk", "pris": 5},
 ]
 print(billige(lager, 50))
 --- test
-billige(lager, 50) :: ["sild", "salt"]
-billige(lager, 90) :: ["sild", "salt", "rav"]
+billige(lager, 50) :: ["dæk", "olie"]
+billige(lager, 90) :: ["dæk", "olie", "benzin"]
 billige(lager, 1) :: []
 --- hint
 Der er tre trin: filtrér, sortér og hent navnene. Hvorfor skal navnene hentes til sidst?
