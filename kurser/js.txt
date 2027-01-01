@@ -1,0 +1,434 @@
+# Sproget i browseren
+
+## js-start | let, const og console.log | 20
+JavaScript er det sprog, alle browsere forstår. Hvis du kender Python, er tankerne de samme, men tegnene er lidt anderledes.
+
+```
+const navn = "Astrid";   // kan ikke skiftes ud
+let liv = 100;           // kan ændres
+liv = liv - 10;
+console.log(navn, liv);
+```
+
+- `console.log` svarer til Pythons `print`.
+- `//` starter en kommentar.
+- Brug `const` som udgangspunkt, og kun `let`, når værdien **skal** ændres. Så kan man se på koden, hvad der er fast.
+
+**Din opgave:** Programmet fejler. Kør det, læs fejlen, og ret **én** ting, så `moenter` ender på 150.
+--- start
+const moenter = 100;
+moenter = moenter + 50;
+console.log(moenter);
+--- sol
+let moenter = 100;
+moenter = moenter + 50;
+console.log(moenter);
+--- test
+moenter :: 150
+--- out
+150
+--- hint
+Fejlen siger "Assignment to constant variable". Hvad betyder *constant*?
+Hvilket af de to nøgleord bruges til værdier, der må ændres?
+
+## js-funk | Funktioner og pile | 25
+Der er to almindelige måder at skrive en funktion på:
+
+```
+function dobbelt(x) {
+  return x * 2;
+}
+
+const dobbelt = (x) => x * 2;
+```
+
+Den anden er en **pilefunktion**. Uden tuborgklammer returnerer den automatisk udtrykket efter pilen. **Med** klammer skal du selv skrive `return`.
+
+Tekst med huller i skrives med *backticks* og `${}`:
+
+```
+`Hej ${navn}`
+```
+
+**Din opgave:** Skriv `hilsen(navn, by)`, som returnerer for eksempel `Leif fra Ribe`.
+--- start
+const hilsen = (navn, by) => {
+
+};
+
+console.log(hilsen("Leif", "Ribe"));
+--- sol
+const hilsen = (navn, by) => {
+  return `${navn} fra ${by}`;
+};
+
+console.log(hilsen("Leif", "Ribe"));
+--- test
+hilsen("Leif", "Ribe") :: "Leif fra Ribe"
+hilsen("Eva", "Aarhus") :: "Eva fra Aarhus"
+--- hint
+Får du `undefined`? I en funktion med `{ }` skal svaret sendes tilbage udtrykkeligt.
+Backtick er ikke det samme som almindelige anførselstegn. På et dansk tastatur sidder den til venstre for backspace: Shift + tasten, og så mellemrum.
+
+## js-lig | To eller tre lighedstegn? | 15
+JavaScript har to måder at sammenligne på:
+
+- `==` prøver at **lave typerne om**, så de passer, før den sammenligner.
+- `===` kræver, at både **type og værdi** er ens.
+
+```
+0 == ""      // true  (!)
+0 === ""     // false
+```
+
+De skjulte omregninger giver fejl, som er svære at finde. Derfor bruger næsten alle `===` og `!==`.
+
+Hvad giver `"5" === 5`?
+--- quiz
+- true :: Det gælder med `==`. Hvad er forskellen på typen af `"5"` og `5`?
+* false :: Ja. Den ene er en string, den anden et tal, og `===` laver ikke om på noget.
+- En fejl :: Sammenligning af to typer er tilladt. Du får bare et svar, du måske ikke ville have.
+
+## js-if | Valg med klammer | 25
+Betingelsen står i **parentes** og blokken i **tuborgklammer**. Indrykningen er kun for læserens skyld:
+
+```
+if (alder >= 18 && harBillet) {
+  return "velkommen";
+} else if (alder >= 18) {
+  return "køb billet";
+} else {
+  return "for ung";
+}
+```
+
+`&&` er "og", `||` er "eller", `!` er "ikke".
+
+**Din opgave:** Skriv `billetpris(alder)`: under 3 år er gratis (0), under 18 koster 40, fra 65 koster 60, alle andre betaler 90.
+--- start
+function billetpris(alder) {
+
+}
+
+console.log(billetpris(30));
+--- sol
+function billetpris(alder) {
+  if (alder < 3) {
+    return 0;
+  } else if (alder < 18) {
+    return 40;
+  } else if (alder >= 65) {
+    return 60;
+  }
+  return 90;
+}
+
+console.log(billetpris(30));
+--- test
+billetpris(2) :: 0
+billetpris(3) :: 40
+billetpris(17) :: 40
+billetpris(18) :: 90
+billetpris(65) :: 60
+--- hint
+Hvilken gruppe skal du tjekke først, så en 2-årig ikke får børneprisen?
+Tegn en tallinje, og sæt mærker ved 3, 18 og 65. Hvilken side hører selve grænsen til?
+
+# Data i JavaScript
+
+## js-array | Arrays og for...of | 25
+Et **array** er JavaScripts liste:
+
+```
+const last = ["sild", "salt"];
+last[0];             // "sild"
+last.length;         // 2 (ingen parenteser)
+last.push("rav");    // tilføj bagerst
+
+for (const vare of last) {
+  console.log(vare);
+}
+```
+
+Pas på: `for...of` giver **værdierne**. Der findes også `for...in`, som giver **positionerne** som tekst. Det er en klassisk fælde.
+
+**Din opgave:** Skriv `gennemsnit(tal)`. Et tomt array skal give 0.
+--- start
+function gennemsnit(tal) {
+
+}
+
+console.log(gennemsnit([4, 8, 6]));
+--- sol
+function gennemsnit(tal) {
+  if (tal.length === 0) return 0;
+  let sum = 0;
+  for (const t of tal) {
+    sum += t;
+  }
+  return sum / tal.length;
+}
+
+console.log(gennemsnit([4, 8, 6]));
+--- test
+gennemsnit([4, 8, 6]) :: 6
+gennemsnit([10]) :: 10
+gennemsnit([]) :: 0
+--- hint
+Skal `sum` være `let` eller `const`?
+Får du `NaN` for det tomme array? Det betyder "not a number" og kommer af 0 delt med 0.
+
+## js-map | map, filter og reduce | 35
+I moderne JavaScript skriver man sjældent løkker i hånden. Arrays har metoder, som tager en funktion:
+
+```
+const tal = [1, 2, 3, 4];
+tal.map(x => x * 10);          // [10, 20, 30, 40]
+tal.filter(x => x > 2);        // [3, 4]
+tal.reduce((sum, x) => sum + x, 0);   // 10
+```
+
+- `map`: lav hvert element **om**. Lige mange ud som ind.
+- `filter`: **behold** dem, hvor funktionen svarer `true`.
+- `reduce`: **saml** alt til én værdi. `0` er startværdien.
+
+De returnerer nye arrays, så de kan sættes i kæde.
+
+**Din opgave:** Skriv `samletPris(kurv)`. Hver vare er `{ navn, pris, antal }`. Tag kun varer med, hvor `antal` er over 0, og returnér summen af pris · antal.
+--- start
+const samletPris = (kurv) => {
+
+};
+
+console.log(samletPris([
+  { navn: "sild", pris: 5, antal: 3 },
+  { navn: "rav", pris: 90, antal: 0 },
+  { navn: "salt", pris: 20, antal: 1 },
+]));
+--- sol
+const samletPris = (kurv) => {
+  return kurv
+    .filter(v => v.antal > 0)
+    .map(v => v.pris * v.antal)
+    .reduce((sum, x) => sum + x, 0);
+};
+
+console.log(samletPris([
+  { navn: "sild", pris: 5, antal: 3 },
+  { navn: "rav", pris: 90, antal: 0 },
+  { navn: "salt", pris: 20, antal: 1 },
+]));
+--- test
+samletPris([{ navn: "a", pris: 5, antal: 3 }, { navn: "b", pris: 20, antal: 1 }]) :: 35
+Negativt antal springes over :: samletPris([{ navn: "a", pris: 5, antal: -2 }, { navn: "b", pris: 7, antal: 1 }]) :: 7
+samletPris([]) :: 0
+--- need
+\.(filter|map|reduce)\( :: Brug mindst én af metoderne filter, map eller reduce
+--- hint
+Byg kæden ét led ad gangen, og `console.log` mellemresultatet.
+Efter `map` har du et array af beløb. Hvilken metode samler et array til ét tal?
+
+## js-obj | Objekter og destructuring | 30
+Et **objekt** samler navngivne værdier:
+
+```
+const helt = { navn: "Leif", liv: 80 };
+helt.navn;                // "Leif"
+helt.vaaben;              // undefined, ingen fejl
+```
+
+**Destructuring** pakker værdier ud i variabler, og `...` (*spread*) kopierer et objekt:
+
+```
+const { navn, liv } = helt;
+const stærkere = { ...helt, liv: 100 };
+```
+
+Den sidste linje laver et **nyt** objekt: alt fra `helt`, men med nyt `liv`. Originalen er urørt. Det mønster bruges konstant i for eksempel React.
+
+**Din opgave:** Skriv `helbred(helt, antal)`, som returnerer et nyt objekt med mere liv, dog højst 100, uden at ændre originalen. `Math.min(a, b)` giver det mindste af to tal.
+--- start
+function helbred(helt, antal) {
+
+}
+
+const leif = { navn: "Leif", liv: 80 };
+console.log(helbred(leif, 15));
+console.log(leif);
+--- sol
+function helbred(helt, antal) {
+  return { ...helt, liv: Math.min(100, helt.liv + antal) };
+}
+
+const leif = { navn: "Leif", liv: 80 };
+console.log(helbred(leif, 15));
+console.log(leif);
+--- prep
+const _h = { navn: "Bo", liv: 50, by: "Ribe" };
+const _n = helbred(_h, 20);
+--- test
+Mere liv, resten bevaret :: _n :: { navn: "Bo", liv: 70, by: "Ribe" }
+Originalen er urørt :: _h.liv :: 50
+helbred({ navn: "A", liv: 95 }, 50).liv :: 100
+--- hint
+Begynd med en ren kopi: `{ ...helt }`. Hvad skal overskrives, og hvor skal det stå i forhold til `...helt`?
+Det nye liv er det mindste af to tal: 100 og summen.
+
+# Tid og tålmodighed
+
+## js-closure | Tællere, der husker | 35
+En funktion husker variablerne fra det sted, hvor den blev lavet. Det kaldes en **closure**, og du kan bruge den til at gemme noget privat:
+
+```
+function lavHilsen(ord) {
+  return (navn) => `${ord}, ${navn}`;
+}
+const hej = lavHilsen("Hej");
+hej("Eva");   // "Hej, Eva"
+```
+
+Hver gang du kalder `lavHilsen`, bliver der lavet et nyt, adskilt `ord`.
+
+**Din opgave:** Skriv `lavTaeller()`, som returnerer en funktion. Første kald giver 1, næste 2 og så videre. To tællere må ikke påvirke hinanden.
+--- start
+function lavTaeller() {
+
+}
+
+const t = lavTaeller();
+console.log(t(), t(), t());
+--- sol
+function lavTaeller() {
+  let n = 0;
+  return () => {
+    n++;
+    return n;
+  };
+}
+
+const t = lavTaeller();
+console.log(t(), t(), t());
+--- prep
+const _a = lavTaeller(), _b = lavTaeller();
+const _r = [_a(), _a(), _b(), _a()];
+--- test
+To adskilte tællere (a, a, b, a) :: _r :: [1, 2, 1, 3]
+--- hint
+Hvor skal tælleren stå: inde i den indre funktion, uden for den eller helt udenfor det hele?
+Får du 1 hver gang, bliver tallet nulstillet ved hvert kald. Får `_b` et forkert tal, deler tællerne variabel.
+
+## js-async | Vent på svar med await | 40
+Noget tager tid, for eksempel at hente data. JavaScript venter ikke af sig selv, men giver dig et **Promise**: et løfte om en værdi senere.
+
+```
+async function hent() {
+  const svar = await langsomTing();
+  return svar + 1;
+}
+```
+
+`await` sætter **kun denne funktion** på pause, til løftet er indfriet. Det må bruges i en `async`-funktion. En `async`-funktion returnerer altid selv et Promise.
+
+Fejl gribes med `try { ... } catch (fejl) { ... }`.
+
+**Din opgave:** `hentPris(vare)` er givet og svarer lidt efter. Den *fejler*, hvis varen er ukendt. Skriv `prisTekst(vare)`, som giver for eksempel `"rav: 90 kr"`, eller `"rav: ukendt"`, hvis opslaget fejler.
+--- start
+function hentPris(vare) {
+  const priser = { rav: 90, sild: 5 };
+  return new Promise((ok, fejl) => {
+    setTimeout(() => {
+      if (vare in priser) ok(priser[vare]);
+      else fejl(new Error("Findes ikke"));
+    }, 50);
+  });
+}
+
+async function prisTekst(vare) {
+
+}
+
+console.log(await prisTekst("rav"));
+--- sol
+function hentPris(vare) {
+  const priser = { rav: 90, sild: 5 };
+  return new Promise((ok, fejl) => {
+    setTimeout(() => {
+      if (vare in priser) ok(priser[vare]);
+      else fejl(new Error("Findes ikke"));
+    }, 50);
+  });
+}
+
+async function prisTekst(vare) {
+  try {
+    const pris = await hentPris(vare);
+    return `${vare}: ${pris} kr`;
+  } catch (e) {
+    return `${vare}: ukendt`;
+  }
+}
+
+console.log(await prisTekst("rav"));
+--- test
+await prisTekst("rav") :: "rav: 90 kr"
+await prisTekst("sild") :: "sild: 5 kr"
+await prisTekst("guld") :: "guld: ukendt"
+--- hint
+Skriv den glade vej først: hent prisen, og lav teksten. Får du `[object Promise]`, mangler der et `await`.
+Pak det ind i `try`, når det virker. Hvad skal `catch` returnere?
+
+## js-boss | Mesterprøve: Kampstatistik | 60
+Du får en liste med kampe:
+
+```
+[{ vinder: "Leif", taber: "Bo", point: 3 }, ...]
+```
+
+**Din opgave:** Skriv `rangliste(kampe)`, som returnerer et array af `{ navn, point }`:
+
+- Vinderen får kampens point, og taberen får 0. Men taberen **skal med** på listen.
+- Sortér efter flest point. Har to lige mange, så alfabetisk efter navn.
+
+Nyttigt:
+
+```
+Object.entries({ a: 1, b: 2 })   // [["a", 1], ["b", 2]]
+liste.sort((x, y) => y.point - x.point)
+"Bo".localeCompare("Leif")       // negativt: Bo kommer først
+```
+
+Sorteringsfunktionen returnerer et negativt tal, når `x` skal stå før `y`.
+--- start
+function rangliste(kampe) {
+
+}
+
+console.log(rangliste([
+  { vinder: "Leif", taber: "Bo", point: 3 },
+  { vinder: "Astrid", taber: "Leif", point: 5 },
+]));
+--- sol
+function rangliste(kampe) {
+  const sum = {};
+  for (const k of kampe) {
+    sum[k.vinder] = (sum[k.vinder] || 0) + k.point;
+    sum[k.taber] = sum[k.taber] || 0;
+  }
+  return Object.entries(sum)
+    .map(([navn, point]) => ({ navn, point }))
+    .sort((x, y) => y.point - x.point || x.navn.localeCompare(y.navn));
+}
+
+console.log(rangliste([
+  { vinder: "Leif", taber: "Bo", point: 3 },
+  { vinder: "Astrid", taber: "Leif", point: 5 },
+]));
+--- test
+rangliste([{ vinder: "Leif", taber: "Bo", point: 3 }, { vinder: "Astrid", taber: "Leif", point: 5 }]) :: [{ navn: "Astrid", point: 5 }, { navn: "Leif", point: 3 }, { navn: "Bo", point: 0 }]
+Lige mange point :: rangliste([{ vinder: "Ulf", taber: "Bo", point: 2 }, { vinder: "Eva", taber: "Bo", point: 2 }]).map(r => r.navn) :: ["Eva", "Ulf", "Bo"]
+Point lægges sammen :: rangliste([{ vinder: "Ulf", taber: "Bo", point: 2 }, { vinder: "Ulf", taber: "Bo", point: 4 }])[0].point :: 6
+rangliste([]) :: []
+--- hint
+Del op: først et objekt med summer, så et array, så sortering. Log efter hvert trin.
+Pas på, at en taber, der har vundet før, ikke får sine point sat tilbage til 0.
+Når to har lige mange point, er forskellen 0. Kun dér skal navnet afgøre det.

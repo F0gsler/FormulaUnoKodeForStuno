@@ -1,0 +1,675 @@
+# De første ord
+
+## py-print | Få computeren til at tale | 20
+Et program er en liste af instruktioner, som computeren udfører **oppefra og ned**, én linje ad gangen.
+
+Den første instruktion, du får brug for, er `print()`. Den skriver noget ud på skærmen:
+
+```
+print("Skibet er klar")
+```
+
+Læg mærke til to ting:
+
+- **Parenteserne** betyder "kør den her". Det, der står indeni, er det, du giver videre til `print`.
+- **Anførselstegnene** fortæller Python, at det er tekst og ikke kode. Tekst kaldes en *string*.
+
+**Din opgave:** Der mangler en linje i programmet. Få det til at skrive `Vi sejler ved daggry` som linje nummer to.
+--- start
+print("Hejs sejlet!")
+# Skriv din linje herunder
+
+--- sol
+print("Hejs sejlet!")
+print("Vi sejler ved daggry")
+--- out
+Hejs sejlet!
+Vi sejler ved daggry
+--- hint
+Kig på linje 1. Den gør næsten præcis det, du skal gøre. Hvad er det eneste, der skal være anderledes?
+Teksten skal stemme helt: stort V, resten småt og intet punktum. Husk anførselstegn på begge sider.
+
+## py-var | Variabler: navne på værdier | 20
+Skal du bruge den samme værdi flere steder, giver du den et navn. Det kaldes en **variabel**:
+
+```
+mandskab = 30
+print(mandskab)
+```
+
+`=` betyder ikke "er lig med" som i matematik. Læs det som "**gem** højre side under navnet på venstre side". Derfor kan en variabel også ændres senere:
+
+```
+mandskab = 30
+mandskab = mandskab + 5   # nu 35
+```
+
+Python regner altid højre side ud først og gemmer bagefter.
+
+**Din opgave:** Skibet har 40 tønder vand. Besætningen drikker 12. Opdater `vand` ved at trække `drukket` fra. Skriv ikke tallet 28 direkte.
+--- start
+vand = 40
+drukket = 12
+# Opdater vand her
+
+print(vand)
+--- sol
+vand = 40
+drukket = 12
+vand = vand - drukket
+print(vand)
+--- test
+vand :: 28
+drukket :: 12
+--- need
+vand\s*(=\s*vand\s*-\s*drukket|-=\s*drukket) :: Regn resultatet ud med variablerne vand og drukket
+--- hint
+Hvad skal stå på højre side af `=`, hvis du vil have "det gamle vand minus det drukne"?
+Mønsteret er det samme som `mandskab = mandskab + 5`, bare med minus og en anden variabel.
+
+## py-typer | Hvilken type er det? | 15
+Hver værdi i Python har en **type**, og typen bestemmer, hvad du kan gøre med værdien.
+
+- `str` er tekst: `"42"`
+- `int` er hele tal: `42`
+- `float` er decimaltal: `42.0`
+- `bool` er sandt eller falsk: `True` og `False`
+
+`+` lægger to tal sammen, men **sætter to tekster i forlængelse af hinanden**.
+
+Hvad giver `"4" + "2"`?
+--- quiz
+- 6 :: Det ville være rigtigt for `4 + 2`. Men kig på anførselstegnene: hvad er typen?
+* "42" :: Ja. Begge er strings, så `+` sætter dem sammen til en ny tekst.
+- En fejl :: Du får en fejl, hvis du blander typer, for eksempel `"4" + 2`. Her er begge sider samme type.
+- 42 som tal :: Tæt på. Tegnene er rigtige, men hvilken type får man, når man sætter to strings sammen?
+
+## py-fstring | Tekst med huller i | 25
+Du vil tit flette værdier ind i en tekst. Det gør en **f-string**: sæt et `f` foran anførselstegnene, og skriv variabler i tuborgklammer.
+
+```
+navn = "Astrid"
+alder = 27
+print(f"{navn} er {alder} år")
+```
+
+Uden `f` ville Python skrive bogstaveligt `{navn}`. Det er en af de mest almindelige begynderfejl.
+
+**Din opgave:** Lav variablen `besked`, så den bliver `Ormen har 34 årer`. Brug variablerne `skib` og `aarer`.
+--- start
+skib = "Ormen"
+aarer = 34
+besked = ""
+print(besked)
+--- sol
+skib = "Ormen"
+aarer = 34
+besked = f"{skib} har {aarer} årer"
+print(besked)
+--- test
+besked :: "Ormen har 34 årer"
+--- need
+\{\s*skib\s*\} :: Brug {skib} inde i en f-string
+\{\s*aarer\s*\} :: Brug {aarer} inde i en f-string
+--- hint
+Hvilke dele af sætningen er faste, og hvilke dele kommer fra variabler?
+Start med at skrive hele sætningen som almindelig tekst. Udskift derefter `Ormen` og `34` med `{...}`, og sæt `f` foran.
+
+# Funktioner
+
+## py-funk1 | Lav din egen kommando | 25
+En **funktion** er et stykke kode med et navn, som du kan køre igen og igen.
+
+```
+def dobbelt(tal):
+    return tal * 2
+
+print(dobbelt(5))   # 10
+```
+
+- `def` betyder "definér en funktion".
+- `tal` er en **parameter**: et navn på det, som man giver funktionen.
+- `return` sender et svar tilbage til den, der kaldte.
+- De fire mellemrum (**indrykning**) viser, hvad der hører til funktionen.
+
+Koden inde i funktionen kører først, når du *kalder* den med parenteser.
+
+**Din opgave:** Skriv funktionen `areal(bredde, laengde)`, som returnerer arealet af et sejl.
+--- start
+def areal(bredde, laengde):
+    # Returnér arealet
+    pass
+
+print(areal(4, 6))
+--- sol
+def areal(bredde, laengde):
+    return bredde * laengde
+
+print(areal(4, 6))
+--- test
+areal(4, 6) :: 24
+areal(10, 3) :: 30
+areal(0, 8) :: 0
+--- hint
+`pass` betyder "gør ingenting" og er kun en pladsholder. Hvad skal der stå i stedet?
+Hvordan regner man arealet af et rektangel ud? Skriv udtrykket efter ordet `return`.
+
+## py-return | Print eller return? | 15
+Det her forvirrer næsten alle i starten:
+
+- `print` **viser** noget til et menneske.
+- `return` **giver en værdi videre** til resten af programmet.
+
+```
+def a():
+    print(5)
+
+def b():
+    return 5
+
+x = a()
+y = b()
+```
+
+En funktion uden `return` giver værdien `None`, som betyder "ingenting".
+
+Hvad er `x` og `y` bagefter?
+--- quiz
+- x er 5, y er 5 :: `a()` viser ganske vist 5 på skærmen. Men gav den noget tilbage?
+* x er None, y er 5 :: Præcis. `a` viste 5, men returnerede ingenting. `b` returnerede 5, men viste ingenting.
+- x er 5, y er None :: Omvendt. Hvilken af funktionerne har et `return`?
+
+## py-funk2 | Funktioner, der bruger funktioner | 25
+Store problemer løses ved at dele dem op i små. En funktion må gerne kalde en anden:
+
+```
+def mil_til_km(mil):
+    return mil * 7.5
+
+def rejsetid(mil, fart):
+    km = mil_til_km(mil)
+    return km / fart
+```
+
+Variablen `km` findes **kun inde i** `rejsetid`. Det kaldes *scope*. Resten af programmet kan ikke se den, så to funktioner kan bruge samme navn uden at forstyrre hinanden.
+
+**Din opgave:** `pris_med_told(pris)` lægger 10 % til. Brug den til at skrive `samlet(pris, antal)`, der giver prisen med told for flere varer.
+--- start
+def pris_med_told(pris):
+    return pris + pris / 10
+
+def samlet(pris, antal):
+    pass
+
+print(samlet(100, 3))
+--- sol
+def pris_med_told(pris):
+    return pris + pris / 10
+
+def samlet(pris, antal):
+    return pris_med_told(pris) * antal
+
+print(samlet(100, 3))
+--- test
+samlet(100, 3) :: 330
+samlet(50, 2) :: 110
+samlet(20, 0) :: 0
+--- need
+pris_med_told\([^)]*\)[\s\S]*pris_med_told\( :: Kald pris_med_told inde i samlet
+--- hint
+Hvad koster én vare med told? Der findes allerede en funktion, der kan svare på det.
+Kald `pris_med_told(pris)`, og gang svaret med noget. Husk `return`.
+
+# Valg
+
+## py-sammenlign | Sandt eller falsk | 20
+Programmer træffer valg ud fra spørgsmål med svaret `True` eller `False`:
+
+- `==` er lig med (to lighedstegn!)
+- `!=` er forskellig fra
+- `<`, `>`, `<=`, `>=` er mindre og større
+
+Husk: ét `=` *gemmer*, to `==` *spørger*.
+
+Du kan kombinere spørgsmål: `and` kræver, at **begge** er sande, `or` kræver **mindst ét**, og `not` vender svaret om.
+
+En sammenligning *er* en værdi, så den kan returneres direkte:
+
+```
+def er_voksen(alder):
+    return alder >= 18
+```
+
+**Din opgave:** Skriv `kan_sejle(vind, mandskab)`. Skibet kan sejle, når vinden er højst 15 **og** der er mindst 20 i mandskabet.
+--- start
+def kan_sejle(vind, mandskab):
+    pass
+
+print(kan_sejle(10, 25))
+--- sol
+def kan_sejle(vind, mandskab):
+    return vind <= 15 and mandskab >= 20
+
+print(kan_sejle(10, 25))
+--- test
+kan_sejle(10, 25) :: True
+kan_sejle(15, 20) :: True
+kan_sejle(16, 30) :: False
+kan_sejle(5, 19) :: False
+--- hint
+"Højst 15" betyder, at 15 er tilladt. Hvilket tegn tager selve grænsen med?
+Skriv de to spørgsmål hver for sig først. Sæt dem derefter sammen med det ord, der kræver, at begge er sande.
+
+## py-if | Hvis, ellers hvis, ellers | 25
+`if` kører kun sin blok, når betingelsen er sand:
+
+```
+if fart > 12:
+    print("Hurtig")
+elif fart > 5:
+    print("Fin")
+else:
+    print("Langsom")
+```
+
+Python tjekker **oppefra** og stopper ved den første, der er sand. Rækkefølgen betyder altså noget: hvis `fart > 5` stod først, ville "Hurtig" aldrig blive skrevet.
+
+**Din opgave:** Skriv `vejr(vind)`, som returnerer
+- `"storm"` ved 20 eller mere
+- `"blæst"` ved 10 eller mere
+- `"stille"` ellers
+--- start
+def vejr(vind):
+    pass
+
+print(vejr(12))
+--- sol
+def vejr(vind):
+    if vind >= 20:
+        return "storm"
+    elif vind >= 10:
+        return "blæst"
+    else:
+        return "stille"
+
+print(vejr(12))
+--- test
+vejr(25) :: "storm"
+vejr(20) :: "storm"
+vejr(12) :: "blæst"
+vejr(10) :: "blæst"
+vejr(3) :: "stille"
+--- hint
+Hvilken af de tre grænser skal tjekkes først? Tænk på, hvad der sker med tallet 25.
+Husk kolon efter hver betingelse og indrykning på linjen under. Hver gren skal have sit eget `return`.
+
+# Gentagelser
+
+## py-for | Gør det igen med for | 25
+En **løkke** gentager kode. `range(3)` giver tallene 0, 1, 2. Slutningen er *ikke* med:
+
+```
+for i in range(3):
+    print(i)
+```
+
+`range(1, 4)` giver 1, 2, 3. Første tal er med, sidste er ikke.
+
+Et meget brugt mønster er **akkumulatoren**: start med nul, og læg lidt til for hver omgang:
+
+```
+total = 0
+for i in range(1, 4):
+    total = total + i
+# total er nu 6
+```
+
+**Din opgave:** Skriv `sum_til(n)`, som lægger alle tal fra 1 **til og med** n sammen.
+--- start
+def sum_til(n):
+    total = 0
+    # Din løkke her
+    return total
+
+print(sum_til(4))
+--- sol
+def sum_til(n):
+    total = 0
+    for i in range(1, n + 1):
+        total = total + i
+    return total
+
+print(sum_til(4))
+--- test
+sum_til(4) :: 10
+sum_til(1) :: 1
+sum_til(100) :: 5050
+sum_til(0) :: 0
+--- hint
+`range` tager ikke sluttallet med. Hvad skal der så stå, hvis n selv skal være med?
+Hvis du får 6 i stedet for 10 for `sum_til(4)`, mangler det sidste tal. Får du 1, så tjek, om `return` er rykket ind i løkken.
+
+## py-while | Så længe noget er sandt | 25
+`for` er god, når du ved, hvor mange gange noget skal ske. `while` bruges, når du kun kender **stopbetingelsen**:
+
+```
+vand = 10
+dage = 0
+while vand > 0:
+    vand = vand - 3
+    dage = dage + 1
+```
+
+Noget inde i løkken *skal* ændre betingelsen. Ellers kører den for evigt. Det kaldes en **uendelig løkke**. Prøv det gerne: her på siden bliver programmet stoppet efter 5 sekunder.
+
+**Din opgave:** En formue fordobles hvert år. Skriv `aar_til(start, maal)`, som returnerer, hvor mange år der går, før `start` er mindst `maal`.
+--- start
+def aar_til(start, maal):
+    aar = 0
+    # Din while-løkke her
+    return aar
+
+print(aar_til(10, 80))
+--- sol
+def aar_til(start, maal):
+    aar = 0
+    while start < maal:
+        start = start * 2
+        aar = aar + 1
+    return aar
+
+print(aar_til(10, 80))
+--- test
+aar_til(10, 80) :: 3
+aar_til(10, 81) :: 4
+aar_til(100, 50) :: 0
+aar_til(1, 1000) :: 10
+--- hint
+Du skal blive ved, indtil start er mindst maal. Hvilken betingelse er sand, *så længe* I ikke er der endnu?
+To ting skal ske i hver omgang: formuen vokser, og der går et år.
+
+## py-fizz | Mesterprøve: Rotale | 40
+Nu samler du det hele: løkke, valg og funktion.
+
+Et nyttigt værktøj er **modulo**, `%`, som giver **resten** ved division:
+
+```
+10 % 3   # 1, fordi 3 går op 3 gange med 1 til rest
+9 % 3    # 0, fordi 3 går præcis op
+```
+
+Så "går n op i 3?" skrives `n % 3 == 0`.
+
+**Din opgave:** Rorgængeren råber takten. Skriv `rotale(n)`, som **returnerer**
+- `"HIV OHØJ"`, hvis n kan deles med både 3 og 5
+- `"HIV"`, hvis n kan deles med 3
+- `"OHØJ"`, hvis n kan deles med 5
+- ellers tallet som tekst, for eksempel `"7"`. `str(7)` laver tal om til tekst.
+--- start
+def rotale(n):
+    pass
+
+for i in range(1, 16):
+    print(rotale(i))
+--- sol
+def rotale(n):
+    if n % 3 == 0 and n % 5 == 0:
+        return "HIV OHØJ"
+    elif n % 3 == 0:
+        return "HIV"
+    elif n % 5 == 0:
+        return "OHØJ"
+    else:
+        return str(n)
+
+for i in range(1, 16):
+    print(rotale(i))
+--- test
+rotale(15) :: "HIV OHØJ"
+rotale(9) :: "HIV"
+rotale(10) :: "OHØJ"
+rotale(7) :: "7"
+rotale(30) :: "HIV OHØJ"
+--- hint
+Tallet 15 kan også deles med 3. Hvad sker der, hvis du spørger om 3 først?
+Den mest krævende betingelse skal stå øverst. Brug `and` til at kræve begge dele.
+Kommer testen med 7 ikke igennem, så tjek, om du returnerer tallet `7` eller teksten `"7"`.
+
+# Samlinger
+
+## py-lister | Lister og positioner | 25
+En **liste** holder flere værdier i rækkefølge:
+
+```
+last = ["sild", "salt", "rav"]
+last[0]          # "sild"
+last[-1]         # "rav", den sidste
+len(last)        # 3
+last.append("jern")   # tilføj bagerst
+```
+
+Positionen kaldes et **indeks** og starter ved **0**. Tænk på det som "hvor langt er jeg fra starten?". Den første er 0 skridt væk.
+
+Derfor er sidste gyldige indeks `len(last) - 1`. Går du længere, får du `IndexError`.
+
+**Din opgave:** Skriv `yderste(liste)`, som returnerer en ny liste med første og sidste element.
+--- start
+def yderste(liste):
+    pass
+
+print(yderste(["sild", "salt", "rav"]))
+--- sol
+def yderste(liste):
+    return [liste[0], liste[-1]]
+
+print(yderste(["sild", "salt", "rav"]))
+--- test
+yderste(["sild", "salt", "rav"]) :: ["sild", "rav"]
+yderste([1, 2, 3, 4]) :: [1, 4]
+yderste(["alene"]) :: ["alene", "alene"]
+--- hint
+Hvordan henter du det første element, og hvordan henter du det sidste? Prøv at printe dem hver for sig.
+En ny liste skrives med kantede klammer og komma: `[a, b]`.
+
+## py-gennemloeb | Gå listen igennem | 30
+Du kan løbe direkte over en liste:
+
+```
+for vare in last:
+    print(vare)
+```
+
+`vare` er et navn, *du* vælger. Den peger på et nyt element i hver omgang.
+
+Kombinér løkken med en tom liste, og du har et **filter**:
+
+```
+store = []
+for tal in tallene:
+    if tal > 10:
+        store.append(tal)
+```
+
+**Din opgave:** Skriv `lange_navne(navne, graense)`, som returnerer en liste med de navne, der har **flere** end `graense` bogstaver. `len()` virker også på tekst.
+--- start
+def lange_navne(navne, graense):
+    resultat = []
+
+    return resultat
+
+print(lange_navne(["Bo", "Astrid", "Leif"], 3))
+--- sol
+def lange_navne(navne, graense):
+    resultat = []
+    for navn in navne:
+        if len(navn) > graense:
+            resultat.append(navn)
+    return resultat
+
+print(lange_navne(["Bo", "Astrid", "Leif"], 3))
+--- test
+lange_navne(["Bo", "Astrid", "Leif"], 3) :: ["Astrid", "Leif"]
+lange_navne(["Bo", "Leif"], 4) :: []
+lange_navne([], 2) :: []
+--- hint
+Tag det i dansk først: "For hvert navn i listen: hvis navnet er langt nok, så læg det i resultatet."
+Får du kun ét navn tilbage, står `return` nok for langt til højre.
+
+## py-stoerst | Find den største | 35
+Python har `max()`, men her skal du selv bygge den. Tankegangen kommer igen overalt i programmering.
+
+Tænk på, hvordan *du* finder det største tal på en lang papirstrimmel. Du husker det største, du har set **indtil nu**, og sammenligner med hvert nyt tal.
+
+- Hvad skal "største indtil nu" starte som? Starter du med 0, går det galt, når alle tal er negative.
+- Hvad med en tom liste? Så findes der ikke noget svar, og vi returnerer `None`.
+
+**Din opgave:** Skriv `stoerst(tal)` uden at bruge `max` eller `sorted`.
+--- start
+def stoerst(tal):
+    pass
+
+print(stoerst([3, 9, 4]))
+--- sol
+def stoerst(tal):
+    if len(tal) == 0:
+        return None
+    bedst = tal[0]
+    for t in tal:
+        if t > bedst:
+            bedst = t
+    return bedst
+
+print(stoerst([3, 9, 4]))
+--- test
+stoerst([3, 9, 4]) :: 9
+stoerst([-5, -2, -8]) :: -2
+stoerst([7]) :: 7
+stoerst([]) :: None
+--- forbid
+\bmax\s*\(|\bsorted\s*\(|\.sort\s*\( :: Byg den selv uden max, sorted eller sort
+--- hint
+Klar den tomme liste som det allerførste, så resten af funktionen kan regne med, at der er noget i listen.
+Hvilket tal i listen er et sikkert startbud? Et, der helt sikkert findes, når listen ikke er tom.
+
+## py-dict | Opslag med dictionaries | 30
+En **dictionary** kobler en *nøgle* til en *værdi*, ligesom en ordbog kobler et ord til en forklaring:
+
+```
+alder = {"Astrid": 27, "Leif": 41}
+alder["Leif"]         # 41
+alder["Bo"] = 19      # tilføj
+"Bo" in alder         # True
+```
+
+Slår du en nøgle op, der ikke findes, får du `KeyError`. Med `.get(nøgle, reserve)` får du reserven i stedet.
+
+Listen svarer på "hvad står på plads 3?". Dictionaryen svarer på "hvad hører til Leif?".
+
+**Din opgave:** Skriv `taelling(varer)`, som tæller, hvor mange gange hver vare optræder.
+--- start
+def taelling(varer):
+    antal = {}
+
+    return antal
+
+print(taelling(["sild", "rav", "sild"]))
+--- sol
+def taelling(varer):
+    antal = {}
+    for vare in varer:
+        antal[vare] = antal.get(vare, 0) + 1
+    return antal
+
+print(taelling(["sild", "rav", "sild"]))
+--- test
+taelling(["sild", "rav", "sild"]) :: {"sild": 2, "rav": 1}
+taelling([]) :: {}
+taelling(["a", "a", "a"]) :: {"a": 3}
+--- hint
+For hver vare er der to muligheder: du har set den før, eller du har ikke. Hvad skal der ske i hvert tilfælde?
+Enten et `if vare in antal` med en `else`, eller `antal.get(vare, 0)`, som giver 0 første gang.
+
+## py-fejl | Når noget går galt | 30
+Fejl er en normal del af programmer. Med `try` og `except` kan du gribe dem:
+
+```
+try:
+    tal = int("hest")
+except ValueError:
+    print("Det var ikke et tal")
+```
+
+Python hopper til `except`, **lige når** fejlen sker. Resten af `try`-blokken bliver sprunget over.
+
+Skriv altid, *hvilken* fejl du forventer. Et nøgent `except:` skjuler også de fejl, du ikke havde tænkt på.
+
+**Din opgave:** Skriv `sikker_del(a, b)`, som returnerer `a / b`, eller teksten `"umuligt"`, hvis b er nul. Fejlen hedder `ZeroDivisionError`.
+--- start
+def sikker_del(a, b):
+    return a / b
+
+print(sikker_del(10, 2))
+print(sikker_del(1, 0))
+--- sol
+def sikker_del(a, b):
+    try:
+        return a / b
+    except ZeroDivisionError:
+        return "umuligt"
+
+print(sikker_del(10, 2))
+print(sikker_del(1, 0))
+--- test
+sikker_del(10, 2) :: 5
+sikker_del(1, 0) :: "umuligt"
+sikker_del(0, 5) :: 0
+--- need
+except\s+ZeroDivisionError :: Grib fejlen med except ZeroDivisionError
+--- hint
+Kør koden, som den er, og læs den røde fejl. Hvilken linje er det, der skal beskyttes af `try`?
+`return` må gerne stå inde i både `try` og `except`.
+
+## py-boss | Mesterprøve: Runelog | 60
+Du får skibets log som en liste af tekster på formen `"navn:mønter"`:
+
+```
+["Leif:30", "Astrid:50", "Leif:20"]
+```
+
+`"Leif:30".split(":")` deler teksten ved kolon og giver `["Leif", "30"]`. Læg mærke til, at 30 stadig er **tekst**. `int("30")` gør den til et tal.
+
+**Din opgave:** Skriv `rigest(log)`, som lægger hver persons mønter sammen og returnerer **navnet** på den, der har flest i alt. En tom log giver `None`.
+
+Del problemet op, før du skriver kode:
+1. Byg en dictionary med hver persons sum.
+2. Find den største i dictionaryen.
+
+Begge dele har du løst før.
+--- start
+def rigest(log):
+    pass
+
+print(rigest(["Leif:30", "Astrid:45", "Leif:20"]))
+--- sol
+def rigest(log):
+    sum_for = {}
+    for linje in log:
+        navn, moenter = linje.split(":")
+        sum_for[navn] = sum_for.get(navn, 0) + int(moenter)
+    bedst = None
+    for navn in sum_for:
+        if bedst is None or sum_for[navn] > sum_for[bedst]:
+            bedst = navn
+    return bedst
+
+print(rigest(["Leif:30", "Astrid:45", "Leif:20"]))
+--- test
+rigest(["Leif:30", "Astrid:45", "Leif:20"]) :: "Leif"
+rigest(["Bo:9", "Eva:100"]) :: "Eva"
+rigest(["Bo:5"]) :: "Bo"
+rigest([]) :: None
+--- hint
+Lav kun trin 1 først, og print din dictionary. Ser den rigtig ud, før du går videre?
+Trin 1 ligner lektionen om at tælle varer. I stedet for at lægge 1 til lægger du mønterne til.
+Trin 2 ligner "Find den største". Her husker du et *navn* og sammenligner de summer, navnene peger på.
+Vinder Eva med 9 over 100? Så sammenligner du tekst. Husk `int()`.

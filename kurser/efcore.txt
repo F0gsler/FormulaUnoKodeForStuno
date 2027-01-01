@@ -1,0 +1,1115 @@
+# Fra objekter til tabeller
+
+## ef-hvorfor | Hvad er EF Core? | 15
+Din kode har **objekter**, og databasen har **tabeller**. Nogen skal oversætte. Gør du det i hånden, skriver du SQL som tekst og flytter hver kolonne over i hver egenskab. Det er kedeligt, og en stavefejl opdages først, når programmet kører.
+
+**Entity Framework Core** er en *ORM* (object-relational mapper), der oversætter for dig:
+
+- En **klasse** bliver til en tabel.
+- En **egenskab** bliver til en kolonne.
+- Et **objekt** bliver til en række.
+- Din **LINQ** bliver til SQL.
+
+Du slipper ikke for at forstå SQL. EF Core skriver den for dig, men du har stadig ansvaret for, om den er god. Derfor viser hver kørsel her på siden, hvilken SQL der ville blive sendt.
+
+Du har `class Viking` med `Id`, `Navn` og `Guld`. Hvad svarer egenskaben `Guld` til i databasen?
+--- quiz
+- En tabel :: Tabellen svarer til hele klassen. Hvor mange værdier har én viking i `Guld`?
+* En kolonne :: Ja. Hver egenskab bliver til en kolonne, og hver viking får sin egen værdi i den.
+- En række :: En række er én bestemt viking med alle sine værdier.
+
+## ef-context | Entity og DbContext | 35
+Du skal bruge to ting. Først en **entity**, en helt almindelig klasse:
+
+```
+class Hest
+{
+    public int Id { get; set; }
+    public string Navn { get; set; } = "";
+}
+```
+
+`Id` er særlig: EF Core genkender navnet og gør den til **primærnøgle**, som databasen selv tæller op.
+
+Så en **DbContext**, som er din forbindelse til databasen. Hver `DbSet` er en tabel:
+
+```
+class StaldDb : DbContext
+{
+    public DbSet<Hest> Heste { get; set; }
+
+    protected override void OnConfiguring(DbContextOptionsBuilder options)
+        => options.UseSqlite("Data Source=stald.db");
+}
+```
+
+`EnsureCreated()` opretter tabellerne ud fra klasserne. `using` lukker forbindelsen, når du er færdig.
+
+**Din opgave:** Lav entiteten `Viking` med `Id`, `Navn`, `Guld` og `Hjem`, som **må mangle**. Giv `SagaDb` et `DbSet` med navnet `Vikinger`. Kør, og læs den `CREATE TABLE`, der kommer ud. Hvilken kolonne må være `NULL`?
+--- start
+using Microsoft.EntityFrameworkCore;
+
+using var db = new SagaDb();
+db.Database.EnsureCreated();
+
+class Viking
+{
+
+}
+
+class SagaDb : DbContext
+{
+
+    protected override void OnConfiguring(DbContextOptionsBuilder options)
+        => options.UseSqlite("Data Source=saga.db");
+}
+--- sol
+using Microsoft.EntityFrameworkCore;
+
+using var db = new SagaDb();
+db.Database.EnsureCreated();
+
+class Viking
+{
+    public int Id { get; set; }
+    public string Navn { get; set; } = "";
+    public int Guld { get; set; }
+    public string? Hjem { get; set; }
+}
+
+class SagaDb : DbContext
+{
+    public DbSet<Viking> Vikinger { get; set; }
+
+    protected override void OnConfiguring(DbContextOptionsBuilder options)
+        => options.UseSqlite("Data Source=saga.db");
+}
+--- prep
+var _sql = Sql.Tekst;
+using var _db = new SagaDb();
+_db.Vikinger.Add(new Viking { Navn = "Test", Guld = 7 });
+_db.SaveChanges();
+--- test
+Tabellen hedder Vikinger :: _sql.Contains("CREATE TABLE \"Vikinger\"") :: true
+Id er primærnøgle :: _sql.Contains("\"Id\" INTEGER NOT NULL PRIMARY KEY") :: true
+Navn skal udfyldes :: _sql.Contains("\"Navn\" TEXT NOT NULL") :: true
+Hjem må mangle :: _sql.Contains("\"Hjem\" TEXT NULL") :: true
+En viking kan gemmes :: _db.Vikinger.Count(v => v.Guld == 7) :: 1
+--- hint
+Sammenlign med `Hest` og `StaldDb`. Hvad er navnet på tabellen, og hvad er navnet på klassen?
+Hvordan viser man i C#, at en tekst må være `null`? EF Core læser det direkte fra typen.
+
+# Læs og skriv
+
+## ef-add | Gem noget nyt | 30
+At gemme sker i **to** trin:
+
+```
+db.Heste.Add(new Hest { Navn = "Sleipner" });   // 1. skriv på listen
+db.SaveChanges();                                // 2. send til databasen
+```
+
+`Add` sender **ingenting**. Den fortæller konteksten, at objektet skal gemmes. Først `SaveChanges` sender SQL, og det hele sker i én *transaktion*: enten lykkes alt, eller også sker intet.
+
+Bagefter har EF Core udfyldt `Id` med det nummer, databasen fandt på.
+
+`SaveChanges` returnerer, hvor mange rækker der blev ændret.
+
+**Din opgave:** Skriv `Tilfoej(string navn, int guld)`, som gemmer en ny viking og returnerer det `Id`, den fik.
+--- foer
+class Viking
+{
+    public int Id { get; set; }
+    public string Navn { get; set; } = "";
+    public int Guld { get; set; }
+}
+
+class SagaDb : DbContext
+{
+    public DbSet<Viking> Vikinger { get; set; }
+
+    protected override void OnConfiguring(DbContextOptionsBuilder options)
+        => options.UseSqlite("Data Source=saga.db");
+}
+--- start
+using var db = new SagaDb();
+db.Database.EnsureCreated();
+
+int Tilfoej(string navn, int guld)
+{
+
+}
+
+Console.WriteLine(Tilfoej("Leif", 300));
+Console.WriteLine(Tilfoej("Astrid", 120));
+--- sol
+using var db = new SagaDb();
+db.Database.EnsureCreated();
+
+int Tilfoej(string navn, int guld)
+{
+    var viking = new Viking { Navn = navn, Guld = guld };
+    db.Vikinger.Add(viking);
+    db.SaveChanges();
+    return viking.Id;
+}
+
+Console.WriteLine(Tilfoej("Leif", 300));
+Console.WriteLine(Tilfoej("Astrid", 120));
+--- out
+1
+2
+--- prep
+using var _db = new SagaDb();
+var _id = Tilfoej("Gudrun", 210);
+--- test
+Gudrun får Id 3 :: _id :: 3
+Hun findes i databasen :: _db.Vikinger.Count(v => v.Navn == "Gudrun" && v.Guld == 210) :: 1
+--- hint
+Du skal bruge objektet igen, efter det er gemt. Så giv det et navn, før du kalder `Add`.
+Får du 0? Hvornår bliver `Id` udfyldt: ved `new`, ved `Add` eller ved `SaveChanges`?
+
+## ef-query | LINQ bliver til SQL | 30
+Du spørger databasen med den LINQ, du allerede kender:
+
+```
+var hurtige = db.Heste
+    .Where(h => h.Fart > 40)
+    .OrderBy(h => h.Navn)
+    .ToList();
+```
+
+EF Core **kører ikke** din lambda. Den **læser** den og skriver `WHERE "h"."Fart" > 40`. Databasen finder rækkerne, og kun de rækker kommer over netværket.
+
+Vil du have ét objekt:
+- `FirstOrDefault(x => ...)` giver det første eller `null`.
+- `Single(x => ...)` kræver præcis ét og fejler ellers.
+- `Find(id)` slår op på primærnøglen.
+
+**Din opgave:** Skriv `Velhavende(string hjem, int mindst)`, som returnerer vikinger fra byen med **mindst** så meget guld, den rigeste først. Kig på SQL'en bagefter: kan du genkende hver del af din LINQ?
+--- foer
+using (var seed = new SagaDb())
+{
+    seed.Database.EnsureCreated();
+    seed.Vikinger.AddRange(
+        new Viking { Navn = "Astrid", Hjem = "Ribe", Guld = 120 },
+        new Viking { Navn = "Leif", Hjem = "Hedeby", Guld = 300 },
+        new Viking { Navn = "Bo", Hjem = "Ribe", Guld = 15 },
+        new Viking { Navn = "Gudrun", Hjem = "Hedeby", Guld = 210 },
+        new Viking { Navn = "Harald", Hjem = "Hedeby", Guld = 60 });
+    seed.SaveChanges();
+}
+
+class Viking
+{
+    public int Id { get; set; }
+    public string Navn { get; set; } = "";
+    public string? Hjem { get; set; }
+    public int Guld { get; set; }
+}
+
+class SagaDb : DbContext
+{
+    public DbSet<Viking> Vikinger { get; set; }
+
+    protected override void OnConfiguring(DbContextOptionsBuilder options)
+        => options.UseSqlite("Data Source=saga.db");
+}
+--- start
+using var db = new SagaDb();
+
+List<Viking> Velhavende(string hjem, int mindst)
+{
+
+}
+
+foreach (var v in Velhavende("Hedeby", 100))
+{
+    Console.WriteLine($"{v.Navn}: {v.Guld}");
+}
+--- sol
+using var db = new SagaDb();
+
+List<Viking> Velhavende(string hjem, int mindst)
+{
+    return db.Vikinger
+        .Where(v => v.Hjem == hjem && v.Guld >= mindst)
+        .OrderByDescending(v => v.Guld)
+        .ToList();
+}
+
+foreach (var v in Velhavende("Hedeby", 100))
+{
+    Console.WriteLine($"{v.Navn}: {v.Guld}");
+}
+--- out
+Leif: 300
+Gudrun: 210
+--- prep
+Sql.Nulstil();
+var _r = Velhavende("Ribe", 15).Select(v => v.Navn).ToList();
+var _sql = Sql.Tekst;
+--- test
+Ribe med mindst 15 :: _r :: new[] { "Astrid", "Bo" }
+Velhavende("Lund", 0).Count :: 0
+Databasen filtrerer :: _sql.Contains("WHERE") :: true
+Databasen sorterer :: _sql.Contains("ORDER BY") :: true
+--- hint
+Det er den samme LINQ, som du skrev til en liste. Hvad er forskellen på startpunktet?
+Består resultatet, men ikke "Databasen filtrerer"? Så har du kaldt `ToList()` for tidligt og hentet alle rækker.
+
+## ef-udskudt | Hvornår rammer du databasen? | 15
+En forespørgsel er en `IQueryable`: en **opskrift**, ikke et resultat.
+
+```
+var q = db.Heste.Where(h => h.Fart > 40);   // intet sendt
+q = q.OrderBy(h => h.Navn);                 // stadig intet
+var liste = q.ToList();                     // NU bliver der sendt SQL
+```
+
+Databasen bliver først spurgt, når du beder om svaret: med `ToList`, `First`, `Count`, `Any` eller en `foreach`. Det kaldes **deferred execution**, og det er smart, for du kan bygge en forespørgsel op i trin.
+
+Men opskriften bliver kørt forfra, **hver gang** du beder om svaret.
+
+```
+var q = db.Heste.Where(h => h.Fart > 40);
+Console.WriteLine(q.Count());
+foreach (var h in q) { ... }
+foreach (var h in q) { ... }
+```
+
+Hvor mange gange bliver databasen spurgt?
+--- quiz
+- 1 gang :: Det ville være rigtigt, hvis `q` var en liste. Men er den et resultat eller en opskrift?
+- 2 gange :: Du har fundet noget af det. Tæl alle steder, hvor koden beder om et svar.
+* 3 gange :: Ja: én for `Count` og én for hver `foreach`. Skal du bruge data flere gange, så gem dem med `ToList()`.
+- 4 gange :: Den første linje bygger kun opskriften. Den sender ikke noget.
+
+## ef-update | Ændr: konteksten holder øje | 35
+Der findes ikke noget "gem denne ændring"-kald. Du ændrer bare objektet:
+
+```
+var hest = db.Heste.First(h => h.Navn == "Sleipner");
+hest.Fart = 60;
+db.SaveChanges();
+```
+
+Da du hentede hesten, tog EF Core et **billede** af den. Ved `SaveChanges` sammenligner den objektet med billedet og sender en `UPDATE` med **kun de kolonner, der er ændret**. Det hedder *change tracking*.
+
+At slette ligner det at tilføje:
+
+```
+db.Heste.Remove(hest);
+db.SaveChanges();
+```
+
+**Din opgave:** Skriv `Betal(int fraId, int tilId, int beloeb)`, som flytter guld mellem to vikinger og returnerer `true`. Mangler en af dem, eller er der ikke guld nok, sker der intet, og den returnerer `false`. Kald `SaveChanges` **én** gang. Hvorfor er det vigtigt?
+--- foer
+using (var seed = new SagaDb())
+{
+    seed.Database.EnsureCreated();
+    seed.Vikinger.AddRange(
+        new Viking { Navn = "Astrid", Guld = 120 },
+        new Viking { Navn = "Leif", Guld = 300 });
+    seed.SaveChanges();
+}
+
+class Viking
+{
+    public int Id { get; set; }
+    public string Navn { get; set; } = "";
+    public int Guld { get; set; }
+}
+
+class SagaDb : DbContext
+{
+    public DbSet<Viking> Vikinger { get; set; }
+
+    protected override void OnConfiguring(DbContextOptionsBuilder options)
+        => options.UseSqlite("Data Source=saga.db");
+}
+--- start
+using var db = new SagaDb();
+
+bool Betal(int fraId, int tilId, int beloeb)
+{
+
+}
+
+Console.WriteLine(Betal(2, 1, 50));
+--- sol
+using var db = new SagaDb();
+
+bool Betal(int fraId, int tilId, int beloeb)
+{
+    var fra = db.Vikinger.Find(fraId);
+    var til = db.Vikinger.Find(tilId);
+    if (fra == null || til == null || fra.Guld < beloeb)
+    {
+        return false;
+    }
+    fra.Guld -= beloeb;
+    til.Guld += beloeb;
+    db.SaveChanges();
+    return true;
+}
+
+Console.WriteLine(Betal(2, 1, 50));
+--- prep
+var _a = Betal(1, 2, 70);
+var _b = Betal(1, 2, 9999);
+var _c = Betal(1, 77, 10);
+using var _db = new SagaDb();
+--- test
+En gyldig betaling :: _a :: true
+For lidt guld afvises :: _b :: false
+Ukendt modtager afvises :: _c :: false
+Astrid har 100 i databasen :: _db.Vikinger.Find(1).Guld :: 100
+Leif har 320 i databasen :: _db.Vikinger.Find(2).Guld :: 320
+--- hint
+Hvad giver `Find`, når rækken ikke findes? Det skal tjekkes, før du bruger objektet.
+Tjek alt først, og ændr bagefter. Er tallene rigtige i objektet, men ikke i databasen, mangler du et kald til sidst.
+
+## ef-select | Hent kun det, du skal bruge | 35
+Skal du vise navn og by i en liste, er det spild at hente alle kolonner. Med `Select` vælger du, og EF Core henter kun det:
+
+```
+var liste = db.Heste
+    .Select(h => new HestDto(h.Navn, h.Fart))
+    .ToList();
+
+record HestDto(string Navn, int Fart);
+```
+
+En **DTO** (*data transfer object*) er en lille type med præcis de felter, modtageren skal have. Det er også sikrere: et felt med noget hemmeligt kan ikke slippe ud ved et uheld, hvis det aldrig blev hentet.
+
+**Din opgave:** Skriv `Oversigt()`, som returnerer en `VikingDto` for hver viking, sorteret efter navn. `Rig` er `true` ved 100 guld eller mere. Vikingens `Hemmelighed` må **ikke** blive hentet fra databasen.
+--- foer
+using (var seed = new SagaDb())
+{
+    seed.Database.EnsureCreated();
+    seed.Vikinger.AddRange(
+        new Viking { Navn = "Leif", Guld = 300, Hemmelighed = "Bange for vand" },
+        new Viking { Navn = "Bo", Guld = 15, Hemmelighed = "Skylder Leif penge" },
+        new Viking { Navn = "Astrid", Guld = 120, Hemmelighed = "Fandt Vinland først" });
+    seed.SaveChanges();
+}
+
+record VikingDto(string Navn, bool Rig);
+
+class Viking
+{
+    public int Id { get; set; }
+    public string Navn { get; set; } = "";
+    public int Guld { get; set; }
+    public string Hemmelighed { get; set; } = "";
+}
+
+class SagaDb : DbContext
+{
+    public DbSet<Viking> Vikinger { get; set; }
+
+    protected override void OnConfiguring(DbContextOptionsBuilder options)
+        => options.UseSqlite("Data Source=saga.db");
+}
+--- start
+using var db = new SagaDb();
+
+List<VikingDto> Oversigt()
+{
+
+}
+
+Oversigt().ForEach(v => Console.WriteLine(v));
+--- sol
+using var db = new SagaDb();
+
+List<VikingDto> Oversigt()
+{
+    return db.Vikinger
+        .OrderBy(v => v.Navn)
+        .Select(v => new VikingDto(v.Navn, v.Guld >= 100))
+        .ToList();
+}
+
+Oversigt().ForEach(v => Console.WriteLine(v));
+--- prep
+Sql.Nulstil();
+var _r = Oversigt();
+var _sql = Sql.Tekst;
+--- test
+_r.Select(v => v.Navn).ToList() :: new[] { "Astrid", "Bo", "Leif" }
+_r.Select(v => v.Rig).ToList() :: new[] { true, false, true }
+Hemmeligheden bliver ikke hentet :: _sql.Contains("Hemmelighed") :: false
+--- hint
+Hvad skal hver viking laves *om til*? Det er `Select`, der gør det.
+Kommer hemmeligheden stadig med i SQL'en? Så står `ToList()` før `Select`.
+
+# Relationer
+
+## ef-relation | En til mange | 40
+En viking har mange togter, og hvert togt hører til én viking. I klasserne skriver du det **fra begge sider**:
+
+```
+class Stald
+{
+    public int Id { get; set; }
+    public List<Hest> Heste { get; set; } = [];
+}
+
+class Hest
+{
+    public int Id { get; set; }
+    public int StaldId { get; set; }           // fremmednøglen
+    public Stald Stald { get; set; } = null!;  // objektet
+}
+```
+
+- `StaldId` er **fremmednøglen**, den rigtige kolonne i tabellen.
+- `Stald` og `Heste` er **navigationer**. De er ikke kolonner, men genveje mellem objekter.
+- `null!` betyder "EF Core fylder den ud, stol på mig".
+
+EF Core opdager relationen ud fra navnene. Gemmer du en stald med heste i listen, bliver hestene gemt med, og `StaldId` bliver sat for dig.
+
+**Din opgave:** Gør `Togt` færdig, så hvert togt hører til en `Viking`, og gør `Viking` færdig med listen `Togter`. Opret derefter `Leif` med **to** togter til `York` og `Paris` med ét kald til `Add`.
+--- start
+using var db = new SagaDb();
+db.Database.EnsureCreated();
+
+// Opret Leif med to togter her
+
+
+class Viking
+{
+    public int Id { get; set; }
+    public string Navn { get; set; } = "";
+}
+
+class Togt
+{
+    public int Id { get; set; }
+    public string Maal { get; set; } = "";
+}
+
+class SagaDb : DbContext
+{
+    public DbSet<Viking> Vikinger { get; set; }
+    public DbSet<Togt> Togter { get; set; }
+
+    protected override void OnConfiguring(DbContextOptionsBuilder options)
+        => options.UseSqlite("Data Source=saga.db");
+}
+--- sol
+using var db = new SagaDb();
+db.Database.EnsureCreated();
+
+db.Vikinger.Add(new Viking
+{
+    Navn = "Leif",
+    Togter = [new Togt { Maal = "York" }, new Togt { Maal = "Paris" }]
+});
+db.SaveChanges();
+
+class Viking
+{
+    public int Id { get; set; }
+    public string Navn { get; set; } = "";
+    public List<Togt> Togter { get; set; } = [];
+}
+
+class Togt
+{
+    public int Id { get; set; }
+    public string Maal { get; set; } = "";
+    public int VikingId { get; set; }
+    public Viking Viking { get; set; } = null!;
+}
+
+class SagaDb : DbContext
+{
+    public DbSet<Viking> Vikinger { get; set; }
+    public DbSet<Togt> Togter { get; set; }
+
+    protected override void OnConfiguring(DbContextOptionsBuilder options)
+        => options.UseSqlite("Data Source=saga.db");
+}
+--- prep
+var _sql = Sql.Tekst;
+using var _db = new SagaDb();
+var _leif = _db.Vikinger.First(v => v.Navn == "Leif");
+--- test
+Der er en fremmednøgle i databasen :: _sql.Contains("FOREIGN KEY (\"VikingId\") REFERENCES \"Vikinger\" (\"Id\")") :: true
+To togter er gemt :: _db.Togter.Count() :: 2
+Begge peger på Leif :: _db.Togter.Count(t => t.VikingId == _leif.Id) :: 2
+Togtet kender sin viking :: _db.Togter.Where(t => t.Maal == "York").Select(t => t.Viking.Navn).First() :: "Leif"
+--- hint
+Togtet skal have to nye egenskaber: et tal og et objekt. Hvad skal de hedde, hvis klassen hedder `Viking`?
+Du behøver ikke sætte `VikingId` selv. Læg togterne i vikingens liste, og læs `INSERT`-linjerne bagefter.
+
+## ef-include | Include: hent det relaterede med | 40
+Den klassiske overraskelse:
+
+```
+var stald = db.Stalde.First();
+stald.Heste.Count;    // 0 - men der er jo heste?
+```
+
+EF Core henter **kun det, du beder om**. Navigationer bliver tomme (en liste) eller `null` (et enkelt objekt), medmindre du siger til:
+
+```
+var stald = db.Stalde
+    .Include(s => s.Heste)
+    .First();
+```
+
+Nu kommer der en `JOIN` i SQL'en. Skal du et niveau dybere, bruger du `ThenInclude`.
+
+Du behøver **ikke** `Include`, når du kun bruger relationen inde i `Where` eller `Select`. Der oversætter EF Core det hele til SQL.
+
+**Din opgave:** `Beskriv` virker ikke: den siger, at Leif har 0 togter. Ret den, så den virker. Alle data skal hentes i **én** forespørgsel.
+--- foer
+using (var seed = new SagaDb())
+{
+    seed.Database.EnsureCreated();
+    seed.Vikinger.AddRange(
+        new Viking { Navn = "Leif", Togter = [new Togt { Maal = "York" }, new Togt { Maal = "Paris" }] },
+        new Viking { Navn = "Bo" });
+    seed.SaveChanges();
+}
+
+class Viking
+{
+    public int Id { get; set; }
+    public string Navn { get; set; } = "";
+    public List<Togt> Togter { get; set; } = [];
+}
+
+class Togt
+{
+    public int Id { get; set; }
+    public string Maal { get; set; } = "";
+    public int VikingId { get; set; }
+    public Viking Viking { get; set; } = null!;
+}
+
+class SagaDb : DbContext
+{
+    public DbSet<Viking> Vikinger { get; set; }
+    public DbSet<Togt> Togter { get; set; }
+
+    protected override void OnConfiguring(DbContextOptionsBuilder options)
+        => options.UseSqlite("Data Source=saga.db");
+}
+--- start
+using var db = new SagaDb();
+
+string Beskriv(string navn)
+{
+    var viking = db.Vikinger.First(v => v.Navn == navn);
+    var maal = string.Join(", ", viking.Togter.Select(t => t.Maal));
+    return $"{viking.Navn}: {viking.Togter.Count} togter ({maal})";
+}
+
+Console.WriteLine(Beskriv("Leif"));
+--- sol
+using var db = new SagaDb();
+
+string Beskriv(string navn)
+{
+    var viking = db.Vikinger
+        .Include(v => v.Togter)
+        .First(v => v.Navn == navn);
+    var maal = string.Join(", ", viking.Togter.Select(t => t.Maal));
+    return $"{viking.Navn}: {viking.Togter.Count} togter ({maal})";
+}
+
+Console.WriteLine(Beskriv("Leif"));
+--- out
+Leif: 2 togter (York, Paris)
+--- prep
+Sql.Nulstil();
+var _bo = Beskriv("Bo");
+var _antal = Sql.Siden;
+--- test
+Beskriv("Leif") :: "Leif: 2 togter (York, Paris)"
+En viking uden togter :: _bo :: "Bo: 0 togter ()"
+Kun én forespørgsel :: _antal :: 1
+--- hint
+Kig på SQL'en fra startkoden. Bliver tabellen `Togter` nævnt nogen steder?
+`Include` skal stå før `First`, for `First` sender forespørgslen af sted.
+
+## ef-nplus1 | N+1: den skjulte bremse | 45
+Koden her ser uskyldig ud:
+
+```
+foreach (var stald in db.Stalde.ToList())          // 1 forespørgsel
+{
+    var n = db.Heste.Count(h => h.StaldId == stald.Id);  // 1 pr. stald
+}
+```
+
+Med 3 stalde er det 4 forespørgsler. Med 1.000 er det 1.001. Hver af dem skal frem og tilbage over netværket. Det kaldes **N+1-problemet** og er nok den mest almindelige grund til, at en side med en ORM er langsom. Du opdager det ikke på din egen maskine med tre rækker.
+
+Løsningen er at lade databasen regne det hele ud på én gang. I en `Select` kan du bruge navigationen direkte: `s.Heste.Count` bliver til en `COUNT` i SQL.
+
+**Din opgave:** `Rapport` giver det rigtige svar, men sender en forespørgsel pr. viking. Skriv den om, så den kun sender **én**. Formatet er `Leif: 2 togter, 230 bytte`, sorteret efter navn.
+--- foer
+using (var seed = new SagaDb())
+{
+    seed.Database.EnsureCreated();
+    seed.Vikinger.AddRange(
+        new Viking { Navn = "Leif", Togter = [new Togt { Maal = "York", Bytte = 140 }, new Togt { Maal = "Paris", Bytte = 90 }] },
+        new Viking { Navn = "Bo" },
+        new Viking { Navn = "Astrid", Togter = [new Togt { Maal = "Dublin", Bytte = 40 }] });
+    seed.SaveChanges();
+}
+
+class Viking
+{
+    public int Id { get; set; }
+    public string Navn { get; set; } = "";
+    public List<Togt> Togter { get; set; } = [];
+}
+
+class Togt
+{
+    public int Id { get; set; }
+    public string Maal { get; set; } = "";
+    public int Bytte { get; set; }
+    public int VikingId { get; set; }
+    public Viking Viking { get; set; } = null!;
+}
+
+class SagaDb : DbContext
+{
+    public DbSet<Viking> Vikinger { get; set; }
+    public DbSet<Togt> Togter { get; set; }
+
+    protected override void OnConfiguring(DbContextOptionsBuilder options)
+        => options.UseSqlite("Data Source=saga.db");
+}
+--- start
+using var db = new SagaDb();
+
+List<string> Rapport()
+{
+    var linjer = new List<string>();
+    foreach (var v in db.Vikinger.OrderBy(v => v.Navn).ToList())
+    {
+        var togter = db.Togter.Where(t => t.VikingId == v.Id).ToList();
+        linjer.Add($"{v.Navn}: {togter.Count} togter, {togter.Sum(t => t.Bytte)} bytte");
+    }
+    return linjer;
+}
+
+Rapport().ForEach(x => Console.WriteLine(x));
+--- sol
+using var db = new SagaDb();
+
+List<string> Rapport()
+{
+    var data = db.Vikinger
+        .OrderBy(v => v.Navn)
+        .Select(v => new { v.Navn, Antal = v.Togter.Count, Sum = v.Togter.Sum(t => t.Bytte) })
+        .ToList();
+    return data
+        .Select(x => $"{x.Navn}: {x.Antal} togter, {x.Sum} bytte")
+        .ToList();
+}
+
+Rapport().ForEach(x => Console.WriteLine(x));
+--- prep
+Sql.Nulstil();
+var _r = Rapport();
+var _antal = Sql.Siden;
+--- test
+_r :: new[] { "Astrid: 1 togter, 40 bytte", "Bo: 0 togter, 0 bytte", "Leif: 2 togter, 230 bytte" }
+Kun én forespørgsel :: _antal :: 1
+--- hint
+Tæl SQL-kaldene under resultatet, før du ændrer noget. Hvilken linje står for de fleste?
+Lav en `Select` på `db.Vikinger` med navn, antal og sum. Lav teksterne bagefter, når data er hentet.
+`Include` kan også løse den her. Hvad er forskellen på, hvor mange data der bliver hentet?
+
+# Design og drift
+
+## ef-fluent | Regler med Fluent API | 45
+EF Core gætter meget ud fra navne og typer. Resten bestemmer du i `OnModelCreating`:
+
+```
+protected override void OnModelCreating(ModelBuilder modelBuilder)
+{
+    modelBuilder.Entity<Hest>().HasIndex(h => h.Navn).IsUnique();
+    modelBuilder.Entity<Hest>().Property(h => h.Race).HasMaxLength(50);
+
+    modelBuilder.Entity<Hest>()
+        .HasOne(h => h.Stald)
+        .WithMany(s => s.Heste)
+        .HasForeignKey(h => h.StaldId)
+        .OnDelete(DeleteBehavior.Restrict);
+}
+```
+
+- Et **unikt indeks** gør det umuligt at gemme to med samme navn.
+- `OnDelete` bestemmer, hvad der sker med hestene, når stalden bliver slettet. Er fremmednøglen påkrævet, er standarden `Cascade`: hestene **forsvinder med**. Det er let at glemme.
+
+Bryder du en regel, kaster `SaveChanges` en `DbUpdateException`.
+
+**Din opgave:** Tilføj to regler til `SagaDb`:
+1. To vikinger må ikke have samme `Navn`.
+2. En viking med togter må **ikke** kunne slettes.
+--- foer
+class Viking
+{
+    public int Id { get; set; }
+    public string Navn { get; set; } = "";
+    public List<Togt> Togter { get; set; } = [];
+}
+
+class Togt
+{
+    public int Id { get; set; }
+    public string Maal { get; set; } = "";
+    public int VikingId { get; set; }
+    public Viking Viking { get; set; } = null!;
+}
+--- start
+using (var db = new SagaDb())
+{
+    db.Database.EnsureCreated();
+    db.Add(new Viking { Navn = "Leif", Togter = [new Togt { Maal = "York" }] });
+    db.SaveChanges();
+}
+
+class SagaDb : DbContext
+{
+    public DbSet<Viking> Vikinger { get; set; }
+    public DbSet<Togt> Togter { get; set; }
+
+    protected override void OnConfiguring(DbContextOptionsBuilder options)
+        => options.UseSqlite("Data Source=saga.db");
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+
+    }
+}
+--- sol
+using (var db = new SagaDb())
+{
+    db.Database.EnsureCreated();
+    db.Add(new Viking { Navn = "Leif", Togter = [new Togt { Maal = "York" }] });
+    db.SaveChanges();
+}
+
+class SagaDb : DbContext
+{
+    public DbSet<Viking> Vikinger { get; set; }
+    public DbSet<Togt> Togter { get; set; }
+
+    protected override void OnConfiguring(DbContextOptionsBuilder options)
+        => options.UseSqlite("Data Source=saga.db");
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Viking>().HasIndex(v => v.Navn).IsUnique();
+
+        modelBuilder.Entity<Togt>()
+            .HasOne(t => t.Viking)
+            .WithMany(v => v.Togter)
+            .HasForeignKey(t => t.VikingId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+--- prep
+string _Proev(Action<SagaDb> a) { using var d = new SagaDb(); try { a(d); d.SaveChanges(); return "gemt"; } catch (DbUpdateException) { return "afvist"; } }
+var _a = _Proev(d => d.Add(new Viking { Navn = "Leif" }));
+var _b = _Proev(d => d.Add(new Viking { Navn = "Bo" }));
+var _c = _Proev(d => d.Remove(d.Vikinger.First(v => v.Navn == "Leif")));
+var _d = _Proev(d => d.Remove(d.Vikinger.First(v => v.Navn == "Bo")));
+using var _db = new SagaDb();
+--- test
+En ny Leif afvises :: _a :: "afvist"
+Bo kan gemmes :: _b :: "gemt"
+Leif har togter og kan ikke slettes :: _c :: "afvist"
+Bo har ingen og kan slettes :: _d :: "gemt"
+Togtet findes stadig :: _db.Togter.Count() :: 1
+--- hint
+Hver regel svarer til ét af eksemplerne. Hvilken klasse er `Hest`, og hvilken er `Stald` i din opgave?
+Relationen står på den klasse, der har fremmednøglen. Hvem har `VikingId`?
+
+## ef-migration | Migrationer | 15
+`EnsureCreated` er god til at lege med, men den **ændrer aldrig** en database, der allerede findes. Hvad gør du så, når `Viking` skal have en ny kolonne, og der ligger 10.000 rækker i produktion?
+
+En **migration** er en fil, der beskriver ét skridt fra den gamle form til den nye. Du laver den i terminalen:
+
+```
+dotnet ef migrations add TilfoejAlder
+dotnet ef database update
+```
+
+- Den første sammenligner dine klasser med sidste migration og skriver en C#-fil med `Up` (gør det) og `Down` (fortryd).
+- Den anden kører de migrationer, databasen mangler. Databasen husker selv, hvor langt den er kommet.
+
+Migrationerne ligger i Git sammen med koden. **Læs dem altid igennem**: omdøber du en egenskab, kan EF Core tro, at du sletter en kolonne og laver en ny. Så forsvinder data.
+
+En kollega har allerede kørt din migration i den fælles database. Nu opdager du en fejl i den. Hvad gør du?
+--- quiz
+- Retter i migrationsfilen :: Databasen har noteret, at den er kørt. Vil den så køre den igen, når du har rettet i den?
+- Sletter databasen og begynder forfra :: Det virker på din egen maskine. Hvad med alle rækkerne i den fælles?
+* Laver en ny migration, der retter fejlen :: Ja. En migration, andre har kørt, er historie. Den bliver aldrig ændret, kun fulgt op af en ny.
+- Kører EnsureCreated :: Den gør ingenting, når databasen allerede findes, og den kan ikke blandes med migrationer.
+
+## ef-hurtig | Hurtigere: uden tracking og i bulk | 45
+**Kun læsning?** Så er billederne til change tracking spildt arbejde. `AsNoTracking()` springer dem over:
+
+```
+var alle = db.Heste.AsNoTracking().ToList();
+```
+
+Prisen er, at ændringer på de objekter **ikke** bliver gemt.
+
+**Mange rækker på én gang?** At hente 10.000 objekter for at lægge 5 til hver er langsomt. `ExecuteUpdate` og `ExecuteDelete` sender én enkelt kommando:
+
+```
+db.Heste
+    .Where(h => h.Alder > 20)
+    .ExecuteUpdate(s => s.SetProperty(h => h.Fart, h => h.Fart - 5));
+```
+
+De virker **med det samme**, uden `SaveChanges`, og konteksten opdager det ikke. Objekter, du allerede har hentet, har stadig de gamle værdier.
+
+**Din opgave:**
+- `Skat(int procent)` trækker procenten fra guldet hos alle med **mindst 100** guld og returnerer antallet. Brug `ExecuteUpdate`. Ny værdi: `v.Guld - v.Guld * procent / 100`.
+- `Navne()` returnerer alle vikinger sorteret efter navn, uden at konteksten holder øje med dem.
+--- foer
+using (var seed = new SagaDb())
+{
+    seed.Database.EnsureCreated();
+    seed.Vikinger.AddRange(
+        new Viking { Navn = "Leif", Guld = 300 },
+        new Viking { Navn = "Bo", Guld = 15 },
+        new Viking { Navn = "Astrid", Guld = 100 });
+    seed.SaveChanges();
+}
+
+class Viking
+{
+    public int Id { get; set; }
+    public string Navn { get; set; } = "";
+    public int Guld { get; set; }
+}
+
+class SagaDb : DbContext
+{
+    public DbSet<Viking> Vikinger { get; set; }
+
+    protected override void OnConfiguring(DbContextOptionsBuilder options)
+        => options.UseSqlite("Data Source=saga.db");
+}
+--- start
+using var db = new SagaDb();
+
+int Skat(int procent)
+{
+
+}
+
+List<Viking> Navne()
+{
+
+}
+
+Console.WriteLine($"{Skat(10)} betalte skat");
+Navne().ForEach(v => Console.WriteLine($"{v.Navn}: {v.Guld}"));
+--- sol
+using var db = new SagaDb();
+
+int Skat(int procent)
+{
+    return db.Vikinger
+        .Where(v => v.Guld >= 100)
+        .ExecuteUpdate(s => s.SetProperty(v => v.Guld, v => v.Guld - v.Guld * procent / 100));
+}
+
+List<Viking> Navne()
+{
+    return db.Vikinger
+        .AsNoTracking()
+        .OrderBy(v => v.Navn)
+        .ToList();
+}
+
+Console.WriteLine($"{Skat(10)} betalte skat");
+Navne().ForEach(v => Console.WriteLine($"{v.Navn}: {v.Guld}"));
+--- out
+2 betalte skat
+Astrid: 90
+Bo: 15
+Leif: 270
+--- prep
+db.ChangeTracker.Clear();
+var _n = Navne();
+var _spor = db.ChangeTracker.Entries().Count();
+Sql.Nulstil();
+var _s = Skat(50);
+var _antal = Sql.Siden;
+using var _db = new SagaDb();
+--- test
+Konteksten holder ikke øje :: _spor :: 0
+Nu er kun Leif over grænsen :: _s :: 1
+Leif har 135 :: _db.Vikinger.Single(v => v.Navn == "Leif").Guld :: 135
+Skat sender kun én kommando :: _antal :: 1
+--- hint
+`ExecuteUpdate` returnerer selv, hvor mange rækker den ændrede.
+Hvor i kæden skal filtret stå, så kun de rige bliver ramt? Tænk på `WHERE` i en SQL-`UPDATE`.
+
+## ef-boss | Mesterprøve: Togtregistret | 80
+Kongen vil have et register over togter. Klasserne er givet, og du skriver tjenesten, der bruger dem, sådan som man ville i en rigtig backend: med **async** hele vejen.
+
+De asynkrone udgaver hedder `ToListAsync`, `FirstOrDefaultAsync`, `SaveChangesAsync` og så videre.
+
+**Din opgave:** Skriv `Register`, som får konteksten i sin konstruktør:
+
+- `TilfoejTogtAsync(string viking, string maal, int bytte)` finder vikingen på navn og gemmer et nyt togt. Findes vikingen ikke, bliver den **oprettet** i samme `SaveChanges`. Returnerer togtets `Id`.
+- `TopAsync(int antal)` returnerer `List<TopDto>` med navn, antal togter og samlet bytte for dem med mest bytte. Vikinger uden togter skal **ikke** med. Kun **én** forespørgsel.
+- `SletVikingAsync(string navn)` sletter vikingen og returnerer `true`, eller `false`, hvis den ikke findes.
+
+At give konteksten til konstruktøren hedder **dependency injection**. I ASP.NET Core gør rammen det for dig.
+--- foer
+record TopDto(string Navn, int Antal, int Bytte);
+
+class Viking
+{
+    public int Id { get; set; }
+    public string Navn { get; set; } = "";
+    public List<Togt> Togter { get; set; } = [];
+}
+
+class Togt
+{
+    public int Id { get; set; }
+    public string Maal { get; set; } = "";
+    public int Bytte { get; set; }
+    public int VikingId { get; set; }
+    public Viking Viking { get; set; } = null!;
+}
+
+class SagaDb : DbContext
+{
+    public DbSet<Viking> Vikinger { get; set; }
+    public DbSet<Togt> Togter { get; set; }
+
+    protected override void OnConfiguring(DbContextOptionsBuilder options)
+        => options.UseSqlite("Data Source=saga.db");
+}
+--- start
+using var db = new SagaDb();
+await db.Database.EnsureCreatedAsync();
+
+var register = new Register(db);
+await register.TilfoejTogtAsync("Leif", "York", 140);
+await register.TilfoejTogtAsync("Leif", "Paris", 90);
+await register.TilfoejTogtAsync("Astrid", "Dublin", 40);
+
+foreach (var t in await register.TopAsync(2))
+{
+    Console.WriteLine(t);
+}
+
+class Register
+{
+    private readonly SagaDb _db;
+
+    public Register(SagaDb db)
+    {
+        _db = db;
+    }
+
+}
+--- sol
+using var db = new SagaDb();
+await db.Database.EnsureCreatedAsync();
+
+var register = new Register(db);
+await register.TilfoejTogtAsync("Leif", "York", 140);
+await register.TilfoejTogtAsync("Leif", "Paris", 90);
+await register.TilfoejTogtAsync("Astrid", "Dublin", 40);
+
+foreach (var t in await register.TopAsync(2))
+{
+    Console.WriteLine(t);
+}
+
+class Register
+{
+    private readonly SagaDb _db;
+
+    public Register(SagaDb db)
+    {
+        _db = db;
+    }
+
+    public async Task<int> TilfoejTogtAsync(string viking, string maal, int bytte)
+    {
+        var v = await _db.Vikinger.FirstOrDefaultAsync(x => x.Navn == viking);
+        if (v == null)
+        {
+            v = new Viking { Navn = viking };
+            _db.Vikinger.Add(v);
+        }
+        var togt = new Togt { Maal = maal, Bytte = bytte, Viking = v };
+        _db.Togter.Add(togt);
+        await _db.SaveChangesAsync();
+        return togt.Id;
+    }
+
+    public async Task<List<TopDto>> TopAsync(int antal)
+    {
+        return await _db.Vikinger
+            .Where(v => v.Togter.Any())
+            .OrderByDescending(v => v.Togter.Sum(t => t.Bytte))
+            .Take(antal)
+            .Select(v => new TopDto(v.Navn, v.Togter.Count, v.Togter.Sum(t => t.Bytte)))
+            .ToListAsync();
+    }
+
+    public async Task<bool> SletVikingAsync(string navn)
+    {
+        var v = await _db.Vikinger.FirstOrDefaultAsync(x => x.Navn == navn);
+        if (v == null) return false;
+        _db.Vikinger.Remove(v);
+        await _db.SaveChangesAsync();
+        return true;
+    }
+}
+--- prep
+using var _db = new SagaDb();
+await _db.Database.EnsureDeletedAsync();
+await _db.Database.EnsureCreatedAsync();
+_db.Vikinger.Add(new Viking { Navn = "Doven" });
+await _db.SaveChangesAsync();
+var _r = new Register(_db);
+var _i1 = await _r.TilfoejTogtAsync("Bo", "York", 10);
+var _i2 = await _r.TilfoejTogtAsync("Eva", "Paris", 25);
+var _i3 = await _r.TilfoejTogtAsync("Bo", "Dublin", 50);
+var _antalV = _db.Vikinger.Count();
+Sql.Nulstil();
+var _top = await _r.TopAsync(5);
+var _sql = Sql.Siden;
+var _s1 = await _r.SletVikingAsync("Bo");
+var _s2 = await _r.SletVikingAsync("Ingen");
+using var _ny = new SagaDb();
+--- test
+Togterne får id 1, 2 og 3 :: new[] { _i1, _i2, _i3 } :: new[] { 1, 2, 3 }
+Bo bliver kun oprettet én gang :: _antalV :: 3
+Toppen er sorteret og uden Doven :: _top.Select(t => t.Navn).ToList() :: new[] { "Bo", "Eva" }
+Bo har 2 togter og 60 i bytte :: _top[0] :: new TopDto("Bo", 2, 60)
+Toppen bruger én forespørgsel :: _sql :: 1
+Slet en, der findes :: _s1 :: true
+Slet en, der ikke findes :: _s2 :: false
+Bos togter er slettet med :: _ny.Togter.Count() :: 1
+--- hint
+Tag én metode ad gangen. `SletVikingAsync` er den letteste.
+I `TilfoejTogtAsync`: sæt togtets `Viking` i stedet for `VikingId`. Så virker det også, når vikingen ikke har fået et id endnu.
+`TopAsync` ligner lektionen om N+1. Hvordan spørger man, om en liste har noget i sig?
+Glemt `await`? Compileren skriver, at en `Task` ikke kan laves om til det, du vil have.

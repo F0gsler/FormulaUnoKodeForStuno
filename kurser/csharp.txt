@@ -1,0 +1,822 @@
+# Første skridt
+
+## cs-hej | Dit første C#-program | 20
+C# er sproget bag .NET og bruges til webservere, spil i Unity og programmer til Windows. Sådan skriver man noget ud:
+
+```
+Console.WriteLine("Skibet er klar");
+```
+
+Tre ting er anderledes end i mange andre sprog:
+
+- Næsten alle sætninger slutter med **semikolon**.
+- **Store og små bogstaver betyder noget.** `console.writeline` findes ikke.
+- Tekst står i **dobbelte** anførselstegn. Enkelte bruges kun til ét tegn, `'A'`.
+
+C# bliver **kompileret**: hele programmet bliver tjekket, *før* det kører. Er der en fejl, kører intet. Det føles strengt, men fanger mange fejl, før de når en bruger.
+
+**Din opgave:** Programmet har to fejl. Kør det, læs beskeden, ret, og kør igen. Det skal skrive to linjer.
+--- start
+Console.WriteLine("Hejs sejlet!")
+Console.Writeline("Vi sejler ved daggry");
+--- sol
+Console.WriteLine("Hejs sejlet!");
+Console.WriteLine("Vi sejler ved daggry");
+--- out
+Hejs sejlet!
+Vi sejler ved daggry
+--- hint
+Compileren siger, hvilken linje den gik i stå på. Hvad er der på slutningen af linje 2, som linje 1 mangler?
+Sammenlign `WriteLine` bogstav for bogstav på de to linjer.
+
+## cs-typer | Alle variabler har en type | 25
+I C# hører typen til **variablen**, og den kan aldrig ændres:
+
+```
+int mandskab = 30;
+string navn = "Ormen";
+bool klar = true;
+double fart = 12.5;
+decimal pris = 99.95m;
+```
+
+Skriver du `var`, finder compileren selv typen ud fra værdien. Typen er stadig låst: efter `var x = 5;` kan `x` ikke blive til en tekst.
+
+Hvorfor to slags decimaltal? `double` er hurtig, men gemmer tal binært, så 0,1 ikke kan skrives helt præcist. `decimal` regner præcist i titalssystemet. Brug **altid** `decimal` til penge. Bogstavet `m` fortæller, at tallet er en `decimal`.
+
+**Din opgave:** Et skjold koster 249,50. Lav variablen `total` af typen `decimal`, der er prisen for alle skjolde.
+--- start
+int antal = 3;
+decimal stykpris = 249.50;
+// Lav total her
+
+Console.WriteLine(total);
+--- sol
+int antal = 3;
+decimal stykpris = 249.50m;
+decimal total = antal * stykpris;
+Console.WriteLine(total);
+--- test
+total :: 748.50m
+antal :: 3
+--- need
+decimal\s+total|var\s+total :: Lav variablen total
+--- hint
+Der er allerede en fejl i startkoden. Hvad mangler tallet på linje 2?
+En `int` gange en `decimal` giver en `decimal`, så du behøver ikke konvertere noget.
+
+## cs-division | Når 7 / 2 er 3 | 15
+Deler du to heltal, får du et heltal. Decimalerne bliver **skåret væk**, ikke rundet:
+
+```
+7 / 2      // 3
+7 % 2      // 1, resten
+7 / 2.0    // 3.5
+```
+
+Reglen er, at typen af svaret afhænger af typen af **tallene**, ikke af den variabel, du gemmer i.
+
+Hvad er `d` efter `double d = 7 / 2;`?
+--- quiz
+- 3.5 :: Det er det, man forventer. Men hvornår bliver divisionen regnet ud: før eller efter, at værdien bliver til en double?
+* 3 :: Ja. `7 / 2` bliver regnet ud først, som heltal. Bagefter bliver 3 lavet om til en double. Decimalerne er væk for længst.
+- 4 :: Heltalsdivision runder ikke. Hvad sker der med decimalerne?
+- En compilerfejl :: En int må gerne blive til en double af sig selv, for der går ikke noget tabt.
+
+## cs-metode | Metoder med typer | 25
+En metode fortæller, hvad den **tager imod**, og hvad den **giver tilbage**:
+
+```
+int Areal(int bredde, int laengde)
+{
+    return bredde * laengde;
+}
+
+int Dobbelt(int x) => x * 2;   // kort form
+```
+
+- Det første ord er typen på svaret. `void` betyder "giver intet tilbage".
+- Metoder har **stort** begyndelsesbogstav i C#.
+- `$"..."` sætter værdier ind i tekst. `{fart:F1}` viser én decimal.
+
+```
+$"{navn} sejler {fart:F1} knob"
+```
+
+**Din opgave:** Skriv `Rejse(string skib, double km, double timer)`, som returnerer for eksempel `Ormen: 12.5 km/t`. Vis farten med én decimal.
+--- start
+string Rejse(string skib, double km, double timer)
+{
+
+}
+
+Console.WriteLine(Rejse("Ormen", 100, 8));
+--- sol
+string Rejse(string skib, double km, double timer)
+{
+    double fart = km / timer;
+    return $"{skib}: {fart:F1} km/t";
+}
+
+Console.WriteLine(Rejse("Ormen", 100, 8));
+--- test
+Rejse("Ormen", 100, 8) :: "Ormen: 12.5 km/t"
+Rejse("Svanen", 10, 3) :: "Svanen: 3.3 km/t"
+--- hint
+Regn farten ud først, og gem den i en variabel. Hvad skal deles med hvad?
+Får du for mange decimaler? Kig på `:F1` i eksemplet.
+
+## cs-valg | if og switch | 30
+`if` kender du måske allerede. Betingelsen står i parentes og **skal** være en `bool`:
+
+```
+if (vind > 20) { ... }
+else if (vind > 10) { ... }
+else { ... }
+```
+
+Skal du vælge én værdi ud fra en anden, er et **switch-udtryk** ofte klarere:
+
+```
+string rang = guld switch
+{
+    > 1000 => "jarl",
+    > 100  => "bonde",
+    _      => "træl"
+};
+```
+
+Det bliver læst oppefra, og det første, der passer, vinder. `_` betyder "alt andet".
+
+**Din opgave:** Skriv `Vejr(int vind)`: `"storm"` ved 20 eller mere, `"blæst"` ved 10 eller mere og ellers `"stille"`. Brug et switch-udtryk.
+--- start
+string Vejr(int vind)
+{
+
+}
+
+Console.WriteLine(Vejr(12));
+--- sol
+string Vejr(int vind)
+{
+    return vind switch
+    {
+        >= 20 => "storm",
+        >= 10 => "blæst",
+        _ => "stille"
+    };
+}
+
+Console.WriteLine(Vejr(12));
+--- test
+Vejr(25) :: "storm"
+Vejr(20) :: "storm"
+Vejr(10) :: "blæst"
+Vejr(3) :: "stille"
+--- need
+\bswitch\b :: Brug switch
+--- hint
+Hvilken grænse skal stå øverst, så 25 ikke bliver til "blæst"?
+Hele switch-udtrykket er en værdi, så du kan skrive `return vind switch { ... };`. Husk semikolon til sidst.
+
+# Samlinger og objekter
+
+## cs-liste | Lister og foreach | 30
+En `List<T>` er en liste, hvor **alle elementer har samme type**. Typen står i spidse klammer:
+
+```
+var last = new List<string> { "sild", "salt" };
+last.Add("rav");
+last[0];          // "sild"
+last.Count;       // 3
+
+foreach (var vare in last)
+{
+    Console.WriteLine(vare);
+}
+```
+
+`T` står for "en eller anden type" og kaldes **generics**. Listen er skrevet én gang, men virker til alt, og compileren stopper dig, hvis du lægger et tal i en liste med tekst.
+
+**Din opgave:** Skriv `Store(List<int> tal, int graense)`, som returnerer en ny liste med de tal, der er **over** grænsen. Brug en løkke her. LINQ kommer senere.
+--- start
+List<int> Store(List<int> tal, int graense)
+{
+    var resultat = new List<int>();
+
+    return resultat;
+}
+
+var svar = Store(new List<int> { 4, 12, 9, 30 }, 8);
+Console.WriteLine(string.Join(", ", svar));
+--- sol
+List<int> Store(List<int> tal, int graense)
+{
+    var resultat = new List<int>();
+    foreach (var t in tal)
+    {
+        if (t > graense)
+        {
+            resultat.Add(t);
+        }
+    }
+    return resultat;
+}
+
+var svar = Store(new List<int> { 4, 12, 9, 30 }, 8);
+Console.WriteLine(string.Join(", ", svar));
+--- test
+Store(new List<int> { 4, 12, 9, 30 }, 8) :: new[] { 12, 9, 30 }
+Store(new List<int> { 1, 2 }, 2) :: new List<int>()
+Store(new List<int>(), 5) :: new List<int>()
+--- hint
+For hvert tal: hvad er betingelsen for, at det skal med?
+Er resultatet for kort, så tjek, om `return` er kommet ind i løkken.
+
+## cs-dict | Dictionary: slå op | 30
+En `Dictionary<TKey, TValue>` kobler nøgler til værdier. Den har to typer:
+
+```
+var alder = new Dictionary<string, int>();
+alder["Leif"] = 41;
+alder.ContainsKey("Bo");      // false
+
+if (alder.TryGetValue("Leif", out var a))
+{
+    Console.WriteLine(a);     // 41
+}
+```
+
+Slår du en ukendt nøgle op med `[]`, får du `KeyNotFoundException`. `TryGetValue` svarer i stedet `false`. `out var a` er en variabel, som metoden **fylder ud** for dig.
+
+**Din opgave:** Skriv `Taelling(List<string> varer)`, som tæller, hvor mange gange hver vare optræder.
+--- start
+Dictionary<string, int> Taelling(List<string> varer)
+{
+    var antal = new Dictionary<string, int>();
+
+    return antal;
+}
+
+var t = Taelling(new List<string> { "sild", "rav", "sild" });
+Console.WriteLine(t["sild"]);
+--- sol
+Dictionary<string, int> Taelling(List<string> varer)
+{
+    var antal = new Dictionary<string, int>();
+    foreach (var vare in varer)
+    {
+        if (antal.ContainsKey(vare))
+        {
+            antal[vare]++;
+        }
+        else
+        {
+            antal[vare] = 1;
+        }
+    }
+    return antal;
+}
+
+var t = Taelling(new List<string> { "sild", "rav", "sild" });
+Console.WriteLine(t["sild"]);
+--- test
+Taelling(new List<string> { "sild", "rav", "sild" })["sild"] :: 2
+Taelling(new List<string> { "sild", "rav", "sild" })["rav"] :: 1
+Taelling(new List<string>()).Count :: 0
+--- hint
+Hvad skal der ske, første gang du ser en vare? Og anden gang?
+Du kan ikke lægge 1 til noget, der ikke findes endnu. Tjek med `ContainsKey` først.
+
+## cs-klasse | Klasser og egenskaber | 30
+En klasse beskriver, hvad et objekt består af. Data ligger i **properties** (egenskaber):
+
+```
+var leif = new Kriger { Navn = "Leif", Liv = 80 };
+leif.Liv -= 10;
+
+class Kriger
+{
+    public string Navn { get; set; } = "";
+    public int Liv { get; set; }
+    public bool Lever => Liv > 0;
+}
+```
+
+- `get` og `set` siger, at værdien kan læses og ændres.
+- `= ""` er en startværdi.
+- `Lever` bliver **beregnet**, hver gang nogen spørger. Den kan ikke komme ud af trit med `Liv`.
+- `public` betyder, at andre må bruge den. Uden ordet er medlemmet **privat**.
+
+I en fil med løse sætninger skal klasserne stå **nederst**.
+
+**Din opgave:** Lav klassen `Skib` med `Navn`, `Aarer` og den beregnede egenskab `Mandskab`, som er to mand pr. åre plus en styrmand.
+--- start
+var s = new Skib { Navn = "Ormen", Aarer = 17 };
+Console.WriteLine($"{s.Navn}: {s.Mandskab} mand");
+
+class Skib
+{
+
+}
+--- sol
+var s = new Skib { Navn = "Ormen", Aarer = 17 };
+Console.WriteLine($"{s.Navn}: {s.Mandskab} mand");
+
+class Skib
+{
+    public string Navn { get; set; } = "";
+    public int Aarer { get; set; }
+    public int Mandskab => Aarer * 2 + 1;
+}
+--- prep
+var _s = new Skib { Navn = "Svanen", Aarer = 10 };
+_s.Aarer = 12;
+--- test
+new Skib { Navn = "Ormen", Aarer = 17 }.Mandskab :: 35
+Følger med, når Aarer ændres :: _s.Mandskab :: 25
+_s.Navn :: "Svanen"
+--- hint
+Hvilken af egenskaberne skal *ikke* have `{ get; set; }`, fordi den kan regnes ud?
+Kig på `Lever` i eksemplet. `=>` peger på det udtryk, der skal regnes ud.
+
+## cs-indkapsling | Beskyt objektet | 35
+Kan alle skrive `kiste.Guld = -500`, er klassen ikke meget værd. Lad andre **læse**, men kun klassen selv **ændre**:
+
+```
+public int Liv { get; private set; }
+```
+
+En **konstruktør** har samme navn som klassen og sørger for, at objektet starter rigtigt. Er noget forkert, kan du kaste en **exception**:
+
+```
+public Kriger(int liv)
+{
+    if (liv <= 0) throw new ArgumentException("Liv skal være positivt");
+    Liv = liv;
+}
+```
+
+Nu kan der slet ikke findes en ugyldig kriger. Det er stærkere end at huske at tjekke alle steder.
+
+**Din opgave:** Gør `Kiste` færdig:
+- `Guld` kan kun ændres inde fra klassen.
+- Konstruktøren `Kiste(int guld)` afviser negative tal med `ArgumentException`.
+- `TagUd(int antal)` trækker fra og returnerer `true`. Er der ikke nok, sker der intet, og den returnerer `false`.
+--- start
+var k = new Kiste(100);
+Console.WriteLine(k.TagUd(30));
+Console.WriteLine(k.Guld);
+
+class Kiste
+{
+    public int Guld { get; set; }
+}
+--- sol
+var k = new Kiste(100);
+Console.WriteLine(k.TagUd(30));
+Console.WriteLine(k.Guld);
+
+class Kiste
+{
+    public int Guld { get; private set; }
+
+    public Kiste(int guld)
+    {
+        if (guld < 0) throw new ArgumentException("Guld kan ikke være negativt");
+        Guld = guld;
+    }
+
+    public bool TagUd(int antal)
+    {
+        if (antal > Guld) return false;
+        Guld -= antal;
+        return true;
+    }
+}
+--- prep
+var _k = new Kiste(50);
+var _a = _k.TagUd(20);
+var _b = _k.TagUd(500);
+var _fejl = "ingen";
+try { new Kiste(-1); } catch (ArgumentException) { _fejl = "afvist"; }
+--- test
+Udtag på 20 lykkes :: _a :: true
+Udtag på 500 afvises :: _b :: false
+Der er 30 tilbage :: _k.Guld :: 30
+Negativt guld afvises :: _fejl :: "afvist"
+--- need
+private\s+set|Guld\s*\{\s*get;\s*\} :: Guld må ikke kunne ændres udefra
+--- hint
+Begynd med konstruktøren. Hvad skal tjekkes, *før* værdien bliver gemt?
+Fejlen `CS1729` i starten betyder, at der ikke findes en konstruktør, som tager ét tal.
+
+## cs-null | null og spørgsmålstegnet | 30
+`null` betyder "ingenting". Bruger du punktum på ingenting, går programmet ned med `NullReferenceException`, nok den mest berømte fejl i C#.
+
+Derfor viser typen, om noget **må** mangle:
+
+```
+string navn = "Leif";    // skal have en værdi
+string? kaelenavn = null; // må mangle
+int? alder = null;        // også tal kan mangle
+```
+
+To nyttige operatorer:
+
+```
+kaelenavn?.Length        // null, hvis kaelenavn er null
+kaelenavn ?? "ukendt"    // reserveværdi, hvis null
+```
+
+`?.` stopper pænt i stedet for at gå ned. `??` giver noget andet i stedet.
+
+**Din opgave:** Skriv `Havn(Skib? skib)`, som returnerer navnet på skibets hjemhavn med store bogstaver. Mangler skibet **eller** havnen, så returnér `"UKENDT"`.
+--- start
+string Havn(Skib? skib)
+{
+    return skib.Hjemhavn.ToUpper();
+}
+
+Console.WriteLine(Havn(new Skib { Hjemhavn = "Ribe" }));
+Console.WriteLine(Havn(null));
+
+class Skib
+{
+    public string? Hjemhavn { get; set; }
+}
+--- sol
+string Havn(Skib? skib)
+{
+    return skib?.Hjemhavn?.ToUpper() ?? "UKENDT";
+}
+
+Console.WriteLine(Havn(new Skib { Hjemhavn = "Ribe" }));
+Console.WriteLine(Havn(null));
+
+class Skib
+{
+    public string? Hjemhavn { get; set; }
+}
+--- test
+Havn(new Skib { Hjemhavn = "Ribe" }) :: "RIBE"
+Havn(new Skib()) :: "UKENDT"
+Havn(null) :: "UKENDT"
+--- hint
+Hvor mange ting på linjen kan være `null`? Hver af dem har brug for beskyttelse.
+Hvad bliver hele udtrykket til, når `?.` stopper? Den værdi kan `??` tage sig af.
+
+## cs-interface | Interfaces og records | 35
+Et **interface** er en kontrakt: "den her type *kan* det her". Det siger intet om hvordan:
+
+```
+interface IVaaben
+{
+    int Skade();
+}
+
+class Oekse : IVaaben
+{
+    public int Skade() => 12;
+}
+```
+
+Kode, der tager en `IVaaben`, virker med alle våben, også dem, der bliver skrevet næste år. Det er grundlaget for meget kode i .NET.
+
+En **record** er en kort måde at lave en type, der kun er data:
+
+```
+record Punkt(int X, int Y);
+```
+
+Den får egenskaber, konstruktør og sammenligning på **værdi**: `new Punkt(1, 2) == new Punkt(1, 2)` er `true`. To almindelige objekter er kun ens, hvis de er *samme* objekt.
+
+**Din opgave:** Lav to records, der opfylder `IFigur`: `Rektangel(int B, int H)` og `Kvadrat(int Side)`. Skriv også `Samlet`, som lægger arealerne sammen.
+--- start
+int Samlet(List<IFigur> figurer)
+{
+
+}
+
+Console.WriteLine(Samlet(new List<IFigur> { new Rektangel(3, 4), new Kvadrat(5) }));
+
+interface IFigur
+{
+    int Areal();
+}
+
+// Lav Rektangel og Kvadrat her
+--- sol
+int Samlet(List<IFigur> figurer)
+{
+    int sum = 0;
+    foreach (var f in figurer)
+    {
+        sum += f.Areal();
+    }
+    return sum;
+}
+
+Console.WriteLine(Samlet(new List<IFigur> { new Rektangel(3, 4), new Kvadrat(5) }));
+
+interface IFigur
+{
+    int Areal();
+}
+
+record Rektangel(int B, int H) : IFigur
+{
+    public int Areal() => B * H;
+}
+
+record Kvadrat(int Side) : IFigur
+{
+    public int Areal() => Side * Side;
+}
+--- test
+new Rektangel(3, 4).Areal() :: 12
+new Kvadrat(5).Areal() :: 25
+Samlet(new List<IFigur> { new Rektangel(3, 4), new Kvadrat(5) }) :: 37
+To ens records er lig hinanden :: new Kvadrat(2) == new Kvadrat(2) :: true
+--- need
+record\s+Rektangel :: Lav Rektangel som en record
+record\s+Kvadrat :: Lav Kvadrat som en record
+--- hint
+En record kan have en krop ligesom en klasse: `record Navn(...) : IFigur { ... }`.
+Metoden fra interfacet skal være `public`, ellers får du `CS0737`.
+
+# LINQ og async
+
+## cs-linq | LINQ: spørg en samling | 35
+**LINQ** er metoder, der virker på alle samlinger. Du giver en **lambda**, en lille funktion uden navn:
+
+```
+var unge = folk
+    .Where(p => p.Alder < 30)
+    .OrderBy(p => p.Navn)
+    .Select(p => p.Navn)
+    .ToList();
+```
+
+Læs `p => p.Alder < 30` som "giv mig en p, så siger jeg, om p er under 30".
+
+- `Where` beholder nogle.
+- `OrderBy` og `OrderByDescending` sorterer.
+- `Select` laver hvert element **om** til noget andet.
+- `ToList` samler resultatet i en liste.
+
+Lær dem godt. EF Core bruger **præcis de samme metoder** til at spørge en database.
+
+**Din opgave:** Skriv `Rigeste(List<Viking> alle, int antal)`, som returnerer **navnene** på de rigeste, den rigeste først. `Take(n)` tager de første n.
+--- foer
+record Viking(string Navn, string Hjem, int Guld);
+--- start
+List<string> Rigeste(List<Viking> alle, int antal)
+{
+
+}
+
+var folk = new List<Viking>
+{
+    new("Astrid", "Ribe", 120),
+    new("Leif", "Hedeby", 300),
+    new("Bo", "Ribe", 15),
+    new("Gudrun", "Hedeby", 210),
+};
+Console.WriteLine(string.Join(", ", Rigeste(folk, 2)));
+--- sol
+List<string> Rigeste(List<Viking> alle, int antal)
+{
+    return alle
+        .OrderByDescending(v => v.Guld)
+        .Take(antal)
+        .Select(v => v.Navn)
+        .ToList();
+}
+
+var folk = new List<Viking>
+{
+    new("Astrid", "Ribe", 120),
+    new("Leif", "Hedeby", 300),
+    new("Bo", "Ribe", 15),
+    new("Gudrun", "Hedeby", 210),
+};
+Console.WriteLine(string.Join(", ", Rigeste(folk, 2)));
+--- prep
+var _f = new List<Viking> { new("A", "x", 5), new("B", "x", 9), new("C", "x", 7) };
+--- test
+Rigeste(_f, 2) :: new[] { "B", "C" }
+Rigeste(_f, 10) :: new[] { "B", "C", "A" }
+Rigeste(new List<Viking>(), 3) :: new List<string>()
+--- hint
+Der er tre trin: sortér, begræns, lav om til navne. Hvad går galt, hvis du tager navnene først?
+Får du `CS0266`? Resultatet er en `IEnumerable`, men metoden lover en `List`. Hvilken metode laver den ene til den anden?
+
+## cs-linq2 | Gruppér og regn | 40
+`GroupBy` deler en samling i bunker. Hver bunke har en `Key` og er selv en samling:
+
+```
+var byer = folk
+    .GroupBy(v => v.Hjem)
+    .Select(g => new { By = g.Key, Antal = g.Count() });
+```
+
+`new { ... }` uden et typenavn er en **anonym type**. Den er god til resultater, du kun skal bruge lige her.
+
+På en bunke kan du bruge `Count()`, `Sum(v => ...)`, `Average(v => ...)`, `Max(v => ...)` og `Any(v => ...)`.
+
+**Din opgave:** Skriv `Skat(List<Viking> alle)`, som returnerer en tekst pr. by på formen `Hedeby: 510`, sorteret efter samlet guld med den rigeste by først.
+--- foer
+record Viking(string Navn, string Hjem, int Guld);
+--- start
+List<string> Skat(List<Viking> alle)
+{
+
+}
+
+var folk = new List<Viking>
+{
+    new("Astrid", "Ribe", 120),
+    new("Leif", "Hedeby", 300),
+    new("Bo", "Ribe", 15),
+    new("Gudrun", "Hedeby", 210),
+};
+Skat(folk).ForEach(x => Console.WriteLine(x));
+--- sol
+List<string> Skat(List<Viking> alle)
+{
+    return alle
+        .GroupBy(v => v.Hjem)
+        .Select(g => new { By = g.Key, Sum = g.Sum(v => v.Guld) })
+        .OrderByDescending(x => x.Sum)
+        .Select(x => $"{x.By}: {x.Sum}")
+        .ToList();
+}
+
+var folk = new List<Viking>
+{
+    new("Astrid", "Ribe", 120),
+    new("Leif", "Hedeby", 300),
+    new("Bo", "Ribe", 15),
+    new("Gudrun", "Hedeby", 210),
+};
+Skat(folk).ForEach(x => Console.WriteLine(x));
+--- prep
+var _f = new List<Viking> { new("A", "Ribe", 5), new("B", "Lund", 9), new("C", "Ribe", 7) };
+--- test
+Skat(_f) :: new[] { "Ribe: 12", "Lund: 9" }
+Skat(new List<Viking>()) :: new List<string>()
+--- hint
+Hvad vil du have én af i resultatet: én pr. viking eller én pr. by? Det bestemmer, hvad du grupperer efter.
+Lav først en anonym type med by og sum. Så er det let at sortere, før du laver teksten til sidst.
+
+## cs-async | async og await | 40
+At vente på en database eller et netværk tager lang tid for en computer. Med `await` kan tråden lave noget andet imens:
+
+```
+async Task<int> HentPrisAsync(string vare)
+{
+    await Task.Delay(100);
+    return 90;
+}
+
+int pris = await HentPrisAsync("rav");
+```
+
+- `Task<int>` er et **løfte** om en `int` senere.
+- `await` venter på løftet og pakker værdien ud.
+- `await` kræver, at metoden er markeret med `async`.
+- Navnet slutter traditionelt på `Async`.
+
+Glemmer du `await`, står du med løftet i stedet for værdien. Compileren siger så, at en `Task<int>` ikke kan laves om til en `int`.
+
+**Din opgave:** Skriv `SamletAsync(List<string> varer)`, som henter prisen på hver vare og returnerer summen. En ukendt vare kaster `KeyNotFoundException` og skal tælle som 0.
+--- foer
+static class Marked
+{
+    static Dictionary<string, int> priser = new() { ["rav"] = 90, ["sild"] = 5, ["salt"] = 20 };
+
+    public static async Task<int> HentPrisAsync(string vare)
+    {
+        await Task.Delay(50);
+        return priser[vare];
+    }
+}
+--- start
+async Task<int> SamletAsync(List<string> varer)
+{
+
+}
+
+Console.WriteLine(await SamletAsync(new List<string> { "rav", "sild" }));
+--- sol
+async Task<int> SamletAsync(List<string> varer)
+{
+    int sum = 0;
+    foreach (var vare in varer)
+    {
+        try
+        {
+            sum += await Marked.HentPrisAsync(vare);
+        }
+        catch (KeyNotFoundException)
+        {
+            // ukendt vare tæller som 0
+        }
+    }
+    return sum;
+}
+
+Console.WriteLine(await SamletAsync(new List<string> { "rav", "sild" }));
+--- test
+await SamletAsync(new List<string> { "rav", "sild" }) :: 95
+await SamletAsync(new List<string> { "guld", "salt" }) :: 20
+await SamletAsync(new List<string>()) :: 0
+--- hint
+Skriv den først uden `try`, og få "rav" og "sild" til at virke.
+Hvor skal `try` stå, så én ukendt vare ikke stopper resten: uden om løkken eller inde i den?
+
+## cs-boss | Mesterprøve: Handelsposten | 70
+Nu skal klasser, exceptions, dictionaries og LINQ arbejde sammen.
+
+**Din opgave:** Byg klassen `Handelspost`:
+
+- `Modtag(string vare, int antal)` lægger varer på lager. Er `antal` 0 eller negativt, kastes `ArgumentException`.
+- `Saelg(string vare, int antal)` trækker fra lageret. Er der ikke nok, eller er varen ukendt, kastes `InvalidOperationException`, og lageret er **uændret**.
+- `Antal(string vare)` returnerer beholdningen, 0 for en ukendt vare.
+- `Rapport()` returnerer en `List<string>` med linjer som `rav: 5`, sorteret efter navn. Udsolgte varer skal **ikke** med.
+
+Lageret skal være privat, så ingen kan ændre det uden om dine metoder.
+
+En `Dictionary` kan også bruges med LINQ. Hvert element har `Key` og `Value`.
+--- start
+var post = new Handelspost();
+post.Modtag("sild", 10);
+post.Modtag("rav", 5);
+post.Saelg("sild", 4);
+post.Rapport().ForEach(x => Console.WriteLine(x));
+
+class Handelspost
+{
+
+}
+--- sol
+var post = new Handelspost();
+post.Modtag("sild", 10);
+post.Modtag("rav", 5);
+post.Saelg("sild", 4);
+post.Rapport().ForEach(x => Console.WriteLine(x));
+
+class Handelspost
+{
+    private readonly Dictionary<string, int> _lager = new();
+
+    public void Modtag(string vare, int antal)
+    {
+        if (antal <= 0) throw new ArgumentException("Antal skal være positivt");
+        _lager[vare] = Antal(vare) + antal;
+    }
+
+    public void Saelg(string vare, int antal)
+    {
+        if (Antal(vare) < antal) throw new InvalidOperationException($"Ikke nok {vare}");
+        _lager[vare] -= antal;
+    }
+
+    public int Antal(string vare)
+    {
+        return _lager.TryGetValue(vare, out var n) ? n : 0;
+    }
+
+    public List<string> Rapport()
+    {
+        return _lager
+            .Where(x => x.Value > 0)
+            .OrderBy(x => x.Key)
+            .Select(x => $"{x.Key}: {x.Value}")
+            .ToList();
+    }
+}
+--- prep
+string _Fang(Action a) { try { a(); return "ingen fejl"; } catch (ArgumentException) { return "argument"; } catch (InvalidOperationException) { return "ugyldig"; } }
+var _p = new Handelspost();
+_p.Modtag("sild", 10);
+_p.Modtag("sild", 5);
+_p.Modtag("rav", 3);
+_p.Modtag("salt", 2);
+_p.Saelg("salt", 2);
+var _f1 = _Fang(() => _p.Modtag("rav", 0));
+var _f2 = _Fang(() => _p.Saelg("rav", 99));
+var _f3 = _Fang(() => _p.Saelg("guld", 1));
+--- test
+Modtag lægger sammen :: _p.Antal("sild") :: 15
+Ukendt vare giver 0 :: _p.Antal("guld") :: 0
+Modtag 0 afvises :: _f1 :: "argument"
+For stort salg afvises :: _f2 :: "ugyldig"
+Salg af ukendt vare afvises :: _f3 :: "ugyldig"
+Lageret er uændret bagefter :: _p.Antal("rav") :: 3
+_p.Rapport() :: new[] { "rav: 3", "sild: 15" }
+--- hint
+Begynd med `Antal`. De andre metoder kan bruge den, så ukendte varer kun bliver håndteret ét sted.
+I `Saelg`: tjek først, ændr bagefter. Så er lageret automatisk uændret, når noget går galt.
+Rapporten er tre LINQ-trin: hvilke skal med, i hvilken rækkefølge, og hvordan skal de se ud?

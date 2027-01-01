@@ -1,0 +1,196 @@
+# Tænk i funktioner
+
+## fp-rene | Rene funktioner | 15
+En **ren funktion** har to egenskaber:
+
+1. Samme input giver **altid** samme output.
+2. Den ændrer intet uden for sig selv.
+
+Rene funktioner er lette at teste og forstå, fordi du aldrig behøver at vide, hvad der skete *før* kaldet.
+
+```
+total = 0
+
+def a(x):
+    return x * 2
+
+def b(x):
+    global total
+    total = total + x
+    return total
+```
+
+Hvilken er ren?
+--- quiz
+* Kun a :: Ja. `b(5)` giver 5 første gang og 10 næste gang. Den ændrer noget udenfor.
+- Kun b :: Prøv at forestille dig `b(5)` kaldt to gange i træk. Får du det samme svar?
+- Begge :: Hvad giver `b(5)` første gang? Og anden gang?
+- Ingen af dem :: Kan du finde to kald af `a(3)`, der giver forskellige svar?
+
+## fp-kopi | Lad originalen være | 25
+Lister bliver delt, ikke kopieret, når du sender dem til en funktion:
+
+```
+def tilfoej(liste):
+    liste.append(99)
+
+mine = [1, 2]
+tilfoej(mine)
+print(mine)     # [1, 2, 99] - overrasket?
+```
+
+Funktionen fik *den samme* liste, ikke en kopi. Vil du undgå det, så lav en ny: `liste + [99]` bygger en ny liste og rører ikke den gamle.
+
+**Din opgave:** `med_ny` virker, men ødelægger originalen. Ret den, så den returnerer en ny liste.
+--- start
+def med_ny(liste, element):
+    liste.append(element)
+    return liste
+
+mine = [1, 2]
+print(med_ny(mine, 3))
+print(mine)
+--- sol
+def med_ny(liste, element):
+    return liste + [element]
+
+mine = [1, 2]
+print(med_ny(mine, 3))
+print(mine)
+--- prep
+_o = [1, 2]
+_n = med_ny(_o, 3)
+--- test
+Den nye liste :: _n :: [1, 2, 3]
+Originalen er urørt :: _o :: [1, 2]
+med_ny([], "a") :: ["a"]
+--- hint
+`append` ændrer den liste, den kaldes på. Hvordan får du en ny liste i stedet?
+`+` mellem to lister laver en tredje. Element skal først pakkes ind i sin egen liste.
+
+## fp-hoejere | Funktioner som værdier | 30
+I Python er en funktion en værdi ligesom et tal. Du kan sende den med til en anden funktion:
+
+```
+def raab(tekst):
+    return tekst.upper()
+
+def to_gange(f, vaerdi):
+    return f(f(vaerdi))
+```
+
+Bemærk forskellen: `raab` er **selve funktionen**, `raab("hej")` er **resultatet** af at kalde den.
+
+En funktion, der tager imod en anden funktion, kaldes en *higher-order function*.
+
+**Din opgave:** Skriv `anvend(f, liste)`, som returnerer en ny liste, hvor `f` er brugt på hvert element.
+--- start
+def anvend(f, liste):
+    pass
+
+def dobbelt(x):
+    return x * 2
+
+print(anvend(dobbelt, [1, 2, 3]))
+--- sol
+def anvend(f, liste):
+    resultat = []
+    for x in liste:
+        resultat.append(f(x))
+    return resultat
+
+def dobbelt(x):
+    return x * 2
+
+print(anvend(dobbelt, [1, 2, 3]))
+--- test
+anvend(dobbelt, [1, 2, 3]) :: [2, 4, 6]
+anvend(len, ["a", "bcd"]) :: [1, 3]
+anvend(dobbelt, []) :: []
+--- forbid
+\bmap\s*\( :: Byg den selv uden map
+--- hint
+Inde i `anvend` er `f` et helt almindeligt navn på en funktion. Hvordan kalder du den på ét element?
+
+## fp-compr | Lister på én linje | 30
+Mønsteret "løb igennem, filtrér, byg ny liste" er så almindeligt, at Python har en kort form, **list comprehension**:
+
+```
+[x * 2 for x in tal if x > 3]
+```
+
+Læs den i rækkefølgen: *for x i tal*, *hvis x er over 3*, *tag x gange 2*.
+
+En `lambda` er en lille navnløs funktion, god til at fortælle `sorted`, hvad der skal sorteres efter:
+
+```
+sorted(navne, key=lambda n: len(n))
+```
+
+**Din opgave:** Varer er dictionaries som `{"navn": "rav", "pris": 90}`. Skriv `billige(varer, maks)`, som returnerer **navnene** på varer med pris højst `maks`, sorteret efter pris med den billigste først.
+--- start
+def billige(varer, maks):
+    pass
+
+lager = [
+    {"navn": "rav", "pris": 90},
+    {"navn": "salt", "pris": 20},
+    {"navn": "sild", "pris": 5},
+]
+print(billige(lager, 50))
+--- sol
+def billige(varer, maks):
+    fundet = [v for v in varer if v["pris"] <= maks]
+    fundet = sorted(fundet, key=lambda v: v["pris"])
+    return [v["navn"] for v in fundet]
+
+lager = [
+    {"navn": "rav", "pris": 90},
+    {"navn": "salt", "pris": 20},
+    {"navn": "sild", "pris": 5},
+]
+print(billige(lager, 50))
+--- test
+billige(lager, 50) :: ["sild", "salt"]
+billige(lager, 90) :: ["sild", "salt", "rav"]
+billige(lager, 1) :: []
+--- hint
+Der er tre trin: filtrér, sortér og hent navnene. Hvorfor skal navnene hentes til sidst?
+Når du kun har navnene tilbage, er prisen væk. Så sorteringen skal ske, mens du stadig har hele varen.
+
+## fp-closure | Funktioner, der husker | 40
+En funktion kan lave og returnere en ny funktion. Den nye **husker** variablerne fra det sted, hvor den blev lavet. Det kaldes en *closure*:
+
+```
+def lav_hilsen(ord):
+    def hils(navn):
+        return f"{ord}, {navn}"
+    return hils
+
+hej = lav_hilsen("Hej")
+hej("Leif")    # "Hej, Leif"
+```
+
+`lav_hilsen` er færdig for længst, men `hils` har stadig `ord` med i bagagen.
+
+**Din opgave:** Skriv `kaede(f, g)`, som returnerer en ny funktion, der først bruger `f` og derefter `g` på resultatet.
+--- start
+def kaede(f, g):
+    pass
+--- sol
+def kaede(f, g):
+    def samlet(x):
+        return g(f(x))
+    return samlet
+--- prep
+def _plus1(x):
+    return x + 1
+def _gange10(x):
+    return x * 10
+--- test
+Først +1, så ×10 på 2 :: kaede(_plus1, _gange10)(2) :: 30
+Først ×10, så +1 på 2 :: kaede(_gange10, _plus1)(2) :: 21
+kaede(len, str)("abcd") :: "4"
+--- hint
+Hvad er det, `kaede` skal returnere: et tal eller en funktion?
+Lav en indre funktion med én parameter. I den er der to kald, det ene inde i det andet. Hvilket kører først?

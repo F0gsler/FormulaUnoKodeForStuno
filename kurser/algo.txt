@@ -1,0 +1,297 @@
+# Hvor hurtigt er hurtigt?
+
+## al-bigo | Big O på dansk | 15
+Når vi sammenligner algoritmer, spørger vi ikke "hvor mange sekunder?", men "**hvordan vokser arbejdet**, når der kommer mere data?" Det skriver vi med *Big O*:
+
+- `O(1)`: samme arbejde uanset størrelse, for eksempel `liste[5]`.
+- `O(log n)`: halvér problemet hver gang. En million elementer tager cirka 20 trin.
+- `O(n)`: kig på hvert element én gang.
+- `O(n²)`: for hvert element kigger du på alle de andre.
+
+```
+def har_par(tal):
+    for a in tal:
+        for b in tal:
+            ...
+```
+
+Hvad sker der med arbejdet, når listen bliver **10 gange** længere?
+--- quiz
+- 10 gange så meget :: Det gælder for én løkke. Her er der en løkke inde i en løkke.
+* 100 gange så meget :: Rigtigt. 10 gange flere ydre omgange og 10 gange flere indre i hver: 10 · 10.
+- 20 gange så meget :: Løkkerne ligger ikke efter hinanden, men **inde i** hinanden. Skal man så lægge sammen eller gange?
+
+## al-lineaer | Lineær søgning | 25
+Den enkleste søgning er at kigge på hvert element, til du finder det rigtige. Den er `O(n)` og virker på enhver liste.
+
+Du skal bruge positionen. `enumerate` giver både indeks og værdi:
+
+```
+for i, vaerdi in enumerate(["a", "b"]):
+    print(i, vaerdi)    # 0 a, så 1 b
+```
+
+Du kan returnere midt i løkken. Så stopper søgningen, lige når du har fundet noget.
+
+**Din opgave:** Skriv `find(liste, maal)`, som returnerer indekset for første forekomst, eller `-1`, hvis målet ikke er der.
+--- start
+def find(liste, maal):
+    pass
+
+print(find(["sild", "rav"], "rav"))
+--- sol
+def find(liste, maal):
+    for i, x in enumerate(liste):
+        if x == maal:
+            return i
+    return -1
+
+print(find(["sild", "rav"], "rav"))
+--- test
+find(["sild", "rav"], "rav") :: 1
+find([4, 7, 7], 7) :: 1
+find([1, 2], 9) :: -1
+find([], 1) :: -1
+--- forbid
+\.index\( :: Byg den selv uden .index
+--- hint
+Hvornår kan du være sikker på, at målet *ikke* er der? Inde i løkken eller efter den?
+Får du altid -1, når målet ikke er det første element, har du nok et `else: return -1` inde i løkken.
+
+## al-binaer | Binær søgning | 45
+Slå et navn op i en telefonbog: du åbner på midten og smider den forkerte halvdel væk. Det virker kun, fordi bogen er **sorteret**.
+
+Hold styr på det område, hvor målet stadig kan være:
+
+- `lav` og `hoej` er første og sidste mulige indeks.
+- `midt = (lav + hoej) // 2`. `//` er division uden decimaler.
+- Er `liste[midt]` for lille, må målet ligge **efter** midten. Er den for stor, ligger det **før**.
+- Når `lav` er blevet større end `hoej`, er der ingenting tilbage.
+
+**Din opgave:** Skriv `binaer(liste, maal)`. Returnér indekset eller `-1`. Testen tæller, hvor mange gange du kigger i listen.
+--- start
+def binaer(liste, maal):
+    lav = 0
+    hoej = len(liste) - 1
+
+    return -1
+
+print(binaer([1, 3, 5, 7, 9], 7))
+--- sol
+def binaer(liste, maal):
+    lav = 0
+    hoej = len(liste) - 1
+    while lav <= hoej:
+        midt = (lav + hoej) // 2
+        if liste[midt] == maal:
+            return midt
+        elif liste[midt] < maal:
+            lav = midt + 1
+        else:
+            hoej = midt - 1
+    return -1
+
+print(binaer([1, 3, 5, 7, 9], 7))
+--- prep
+class _Tael:
+    def __init__(self, n):
+        self.n = n
+        self.kig = 0
+    def __len__(self):
+        return self.n
+    def __getitem__(self, i):
+        if i < 0 or i >= self.n:
+            raise IndexError("uden for listen")
+        self.kig = self.kig + 1
+        return i * 2
+_t = _Tael(1000000)
+--- test
+binaer([1, 3, 5, 7, 9], 7) :: 3
+binaer([1, 3, 5, 7, 9], 1) :: 0
+binaer([1, 3, 5, 7, 9], 9) :: 4
+binaer([1, 3, 5, 7, 9], 4) :: -1
+binaer([], 4) :: -1
+Finder tal i en million :: binaer(_t, 1234568) :: 617284
+Kiggede højst 60 gange :: _t.kig <= 60 :: True
+--- hint
+Hvor længe skal løkken køre? Hvad gælder om `lav` og `hoej`, så længe der er noget at lede i?
+Kører den uendeligt? Du har allerede kigget på `midt`, så den skal ikke være med i det nye område. Hvad skal `lav` så sættes til?
+
+# Sortering og rekursion
+
+## al-boble | Boblesortering | 40
+Boblesortering er langsom, men lærerig. Gå gennem listen og sammenlign **naboer**. Står de forkert, så byt dem. Efter én tur er det største tal "boblet" op bagest. Gentag.
+
+At bytte to pladser i Python:
+
+```
+liste[i], liste[j] = liste[j], liste[i]
+```
+
+Når du sammenligner `liste[i]` med `liste[i + 1]`, må `i` ikke være det sidste indeks. Hvorfor?
+
+**Din opgave:** Skriv `sorter(liste)`, som returnerer listen sorteret stigende.
+--- start
+def sorter(liste):
+
+    return liste
+
+print(sorter([5, 2, 9, 1]))
+--- sol
+def sorter(liste):
+    n = len(liste)
+    for tur in range(n):
+        for i in range(n - 1):
+            if liste[i] > liste[i + 1]:
+                liste[i], liste[i + 1] = liste[i + 1], liste[i]
+    return liste
+
+print(sorter([5, 2, 9, 1]))
+--- test
+sorter([5, 2, 9, 1]) :: [1, 2, 5, 9]
+sorter([3, 3, 1]) :: [1, 3, 3]
+sorter([4, 3, 2, 1]) :: [1, 2, 3, 4]
+sorter([]) :: []
+--- forbid
+\bsorted\s*\(|\.sort\s*\( :: Byg sorteringen selv
+--- hint
+Lav først én tur gennem listen, og print den. Ender det største tal bagest?
+Hvor mange ture skal der højst til, hvis det mindste tal starter bagest og kun rykker én plads pr. tur?
+`IndexError`? Så går `i + 1` ud over kanten. Hvor skal `range` stoppe?
+
+## al-rekursion | Rekursion | 35
+En **rekursiv** funktion kalder sig selv på en **mindre** udgave af problemet. Den har altid to dele:
+
+1. **Basistilfældet**: så lille, at svaret er givet. Her stopper den.
+2. **Det rekursive skridt**: løs lidt, og lad resten være et mindre kald.
+
+```
+def ned(n):
+    if n == 0:
+        return "start!"
+    return f"{n} " + ned(n - 1)
+```
+
+Tricket er at **stole på**, at det mindre kald virker.
+
+**Din opgave:** En kiste kan indeholde tal og andre kister (lister): `[1, [2, 3], [4, [5]]]`. Skriv `total(kiste)`, som lægger *alle* tal sammen, uanset hvor dybt de ligger. `isinstance(x, list)` fortæller, om x er en liste.
+--- start
+def total(kiste):
+    pass
+
+print(total([1, [2, 3], [4, [5]]]))
+--- sol
+def total(kiste):
+    s = 0
+    for x in kiste:
+        if isinstance(x, list):
+            s = s + total(x)
+        else:
+            s = s + x
+    return s
+
+print(total([1, [2, 3], [4, [5]]]))
+--- test
+total([1, [2, 3], [4, [5]]]) :: 15
+total([1, 2]) :: 3
+total([]) :: 0
+total([[[[7]]]]) :: 7
+--- hint
+For hvert element er der to muligheder: det er et tal, eller det er en ny kiste. Hvad gør du ved et tal?
+Er elementet en kiste, har du allerede en funktion, der kan finde summen af en kiste. Du er ved at skrive den.
+
+# Datastrukturer
+
+## al-stak | Stakken: sidst ind, først ud | 40
+En **stak** fungerer som en stabel tallerkener. Du lægger øverst og tager øverst. *Last in, first out*.
+
+En Python-liste er en fin stak: `append` lægger på, `pop()` tager den øverste af og returnerer den.
+
+Stakke er gode til alt, der skal **åbnes og lukkes i omvendt rækkefølge**. Editoren bruger for eksempel sådan en til at tjekke dine parenteser.
+
+**Din opgave:** Skriv `balanceret(tekst)`, som returnerer `True`, hvis alle `()` og `[]` er lukket rigtigt. `"([])"` er i orden. `"([)]"` er ikke. Andre tegn ignoreres.
+--- start
+def balanceret(tekst):
+    stak = []
+
+    return True
+
+print(balanceret("([])"))
+print(balanceret("([)]"))
+--- sol
+def balanceret(tekst):
+    stak = []
+    par = {")": "(", "]": "["}
+    for c in tekst:
+        if c in "([":
+            stak.append(c)
+        elif c in par:
+            if len(stak) == 0 or stak.pop() != par[c]:
+                return False
+    return len(stak) == 0
+
+print(balanceret("([])"))
+print(balanceret("([)]"))
+--- test
+balanceret("([])") :: True
+balanceret("([)]") :: False
+balanceret("(") :: False
+balanceret(")") :: False
+balanceret("print(a[0])") :: True
+balanceret("") :: True
+--- hint
+Når du møder en *lukkende* parentes, hvilken åbnende skal den så passe til: den første eller den seneste?
+Kommer der en lukkende, mens stakken er tom, er svaret givet. `pop()` på en tom liste giver fejl, så tjek først.
+Hvad betyder det, hvis der stadig ligger noget i stakken, når teksten er slut?
+
+## al-boss | Mesterprøve: Find vej (BFS) | 70
+Øerne er forbundet som en **graf**. Den gemmer vi som en dictionary, hvor hver ø peger på sine naboer:
+
+```
+kort = {"A": ["B", "C"], "B": ["D"], "C": ["D"], "D": []}
+```
+
+**Bredde først-søgning (BFS)** finder den korteste vej ved at brede sig ud i ringe: først alt, der er 1 skridt væk, så 2 skridt, og så videre.
+
+1. Hold en **kø** (først ind, først ud). `koe.pop(0)` tager den forreste.
+2. Husk, hvem du har **besøgt**, så du ikke sejler i ring.
+3. Læg `(ø, afstand)` i køen, så du ved, hvor langt du er kommet.
+
+**Din opgave:** Skriv `korteste(kort, start, maal)`, som returnerer antal skridt, eller `-1`, hvis man ikke kan komme dertil.
+--- start
+def korteste(kort, start, maal):
+    koe = [(start, 0)]
+    besoegt = [start]
+
+    return -1
+
+kort = {"A": ["B", "C"], "B": ["D"], "C": ["D"], "D": []}
+print(korteste(kort, "A", "D"))
+--- sol
+def korteste(kort, start, maal):
+    koe = [(start, 0)]
+    besoegt = [start]
+    while len(koe) > 0:
+        oe, afstand = koe.pop(0)
+        if oe == maal:
+            return afstand
+        for nabo in kort[oe]:
+            if nabo not in besoegt:
+                besoegt.append(nabo)
+                koe.append((nabo, afstand + 1))
+    return -1
+
+kort = {"A": ["B", "C"], "B": ["D"], "C": ["D"], "D": []}
+print(korteste(kort, "A", "D"))
+--- prep
+_ring = {"A": ["B"], "B": ["C", "A"], "C": ["D", "B"], "D": ["A"], "E": ["A"]}
+--- test
+korteste(kort, "A", "D") :: 2
+korteste(kort, "A", "A") :: 0
+korteste(kort, "D", "A") :: -1
+Klarer ringe :: korteste(_ring, "A", "D") :: 3
+Uopnåelig ø :: korteste(_ring, "A", "E") :: -1
+--- hint
+Bliv ved, så længe der er noget i køen. Hvad er det første, du gør i hver omgang?
+Når du har taget en ø ud: er den målet? Hvis ikke, skal dens nye naboer bag i køen. Hvor langt væk er de?
+Kører den uendeligt? Så bliver øer nok ikke markeret som besøgt.
